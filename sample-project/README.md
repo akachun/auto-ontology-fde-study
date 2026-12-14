@@ -71,7 +71,7 @@ curl -X PUT http://localhost:3000/api/configurations/semantic-compilation \
 curl http://localhost:3000/api/semantic-compilation/status -H "x-api-key: $AUTO_ONTOLOGY_API_TOKEN"   # "running":false 가 될 때까지 (약 4분)
 #    끝나면 자동 초안을 파일로 남겨 둔다 (비교·리뷰용)
 curl -X POST http://localhost:3000/api/model/export -H "x-api-key: $AUTO_ONTOLOGY_API_TOKEN" \
-  -H 'Content-Type: application/json' -d '{"databases":[],"format":"auto_ontology"}' -o ontology/draft_v0.auto_ontology.yaml
+  -H 'Content-Type: application/json' -d '{"databases":[],"format":"auto_ontology"}' -o ../sample-project/ontology/draft_v0.auto_ontology.yaml
 #    (선택) UI Chat 에서 몇 개 직접 물어보며 감 잡기 — 채점에는 쓰지 않음
 
 # 4) 질의응답 + 채점: 골든 질문 10개를 에이전트(/api/chat/completions)에 보내고 SQL을 실행해 정답과 비교
