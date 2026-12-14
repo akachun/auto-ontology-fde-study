@@ -3,6 +3,8 @@
 [NVIDIA Auto Ontology](https://github.com/NVIDIA/auto-ontology)를 FDE(Forward Deployed Engineer) 관점에서 공부하고,
 가상 제조사 DB로 온톨로지를 직접 만들고 채점해 본 기록입니다. NVIDIA와는 관계없는 개인 스터디 자료입니다.
 
+> **바로 보기:** https://akachun.github.io/auto-ontology-fde-study/ (슬라이드·가이드·다이어그램 모음)
+
 ## 결론
 
 - 자동 초안만으로 골든 질문 10개 중 **8개**를 맞혔습니다. 조인, 코드 테이블, 기간 필터 같은 구조 질문은 사람 손 없이 통과했습니다.
@@ -16,7 +18,8 @@
 |---|---|
 | [`docs/study-guide.md`](docs/study-guide.md) | 스터디 가이드: 온톨로지 기초, Auto Ontology 구조와 동작, 외부 리서치, FDE 활용 수준, 실습 결과, 한계와 리스크, 4주 로드맵 |
 | [`docs/ontology-diagrams.md`](docs/ontology-diagrams.md) | 다이어그램: 원천 DB ERD(선언 FK vs 숨은 관계), 생성된 온톨로지 지도, 용어 카드 |
-| [docs/fde-study-slides.pdf](docs/fde-study-slides.pdf) | 부서 공유용 발표 슬라이드 14장 (PDF) |
+| [`docs/slides.html`](https://akachun.github.io/auto-ontology-fde-study/slides.html) | 발표 슬라이드 14장 (HTML, 브라우저에서 바로 보기) |
+| [`docs/fde-study-slides.pdf`](docs/fde-study-slides.pdf) | 같은 슬라이드의 PDF (인쇄·배포용) |
 | [`sample-project/`](sample-project/) | 한빛정밀(가상) 샘플: DB 생성기, 골든 질문, 채점기, 큐레이션 파일, 회차별 결과 |
 
 ## 빠른 시작

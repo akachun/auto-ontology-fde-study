@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NVIDIA Auto Ontology: FDE 스터디 발표</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--ink:#14213D;--paper:#F6F5F0;--paper2:#E9E7DF;--soft:#4A5568;--accent:#1F7A55;--accent-l:#5FD3A0;--warn:#B4541A;--line:#CFCBBF;--mute-d:#B9C4D6}
+section{padding:128px;background:var(--paper);color:var(--ink);font-family:'Noto Sans KR',Arial,sans-serif;display:flex;flex-direction:column;gap:40px}
+section.dark{background:var(--ink);color:var(--paper)}
+section.alt{background:var(--paper2)}
+section.foot{padding:128px 128px 160px}
+.eyebrow{font-size:24px;font-weight:700;letter-spacing:.08em;color:var(--accent);margin:0}
+section.dark .eyebrow{color:var(--accent-l)}
+h1{font-size:96px;font-weight:900;line-height:1.1;margin:0}
+h2{font-size:56px;font-weight:700;line-height:1.2;margin:0}
+h3{font-size:32px;font-weight:700;line-height:1.3;margin:0}
+p{font-size:28px;line-height:1.5;margin:0;color:var(--soft)}
+section.dark p{color:var(--mute-d)}
+code,.mono{font-family:'JetBrains Mono','Courier New',monospace;font-size:.9em}
+.lead{font-size:40px;line-height:1.4;color:var(--ink);font-weight:500}
+section.dark .lead{color:var(--paper)}
+.hl{color:var(--accent)}
+section.dark .hl{color:var(--accent-l)}
+.row{display:flex;gap:32px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px}
+.card{background:#FBFBF8;border:2px solid var(--line);border-radius:16px;padding:36px;display:flex;flex-direction:column;gap:16px}
+section.alt .card{background:var(--paper)}
+.card p{font-size:26px}
+.card .tag{font-size:24px;font-weight:700;color:var(--accent)}
+.card.bad .tag{color:var(--warn)}
+table{border-collapse:collapse;width:100%}
+th{font-size:24px;font-weight:700;text-align:left;padding:16px 20px;border-bottom:3px solid var(--ink);color:var(--ink)}
+td{font-size:26px;padding:16px 20px;border-bottom:1px solid var(--line);color:var(--ink);vertical-align:top}
+td.sub{color:var(--soft)}
+.big{font-size:120px;font-weight:900;line-height:1;color:var(--ink)}
+.big.hl{color:var(--accent)}
+.note{position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:var(--soft)}
+section.dark .note{color:var(--mute-d)}
+.pill{display:inline-block;font-size:24px;font-weight:700;padding:4px 14px;border-radius:8px}
+.ok{background:#D5EFE2;color:#145C3E}
+.no{background:#F6DCCB;color:#8A3B0F}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.in{animation:rise .5s ease-out both}
+.in2{animation:rise .5s ease-out .2s both}
+.in3{animation:rise .5s ease-out .4s both}
+
+html,body{margin:0;height:100%;background:#0B1222;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+#stage>section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;display:none}
+#stage>section.on{display:flex}
+section a{color:inherit}
+aside{display:none}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:8px 14px;font:13px 'Noto Sans KR',Arial,sans-serif;color:#B9C4D6;background:linear-gradient(transparent,rgba(11,18,34,.85));opacity:0;transition:opacity .2s}
+body:hover #bar,#bar:focus-within{opacity:1}
+#bar button{background:#1E2B47;color:#F6F5F0;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+#bar button:hover{background:#2C3D63}
+#prog{position:fixed;left:0;top:0;height:3px;background:#5FD3A0;transition:width .2s}
+#notes{position:fixed;right:16px;bottom:56px;width:min(520px,90vw);max-height:40vh;overflow:auto;background:#F6F5F0;color:#14213D;border-radius:10px;padding:16px 20px;font:15px/1.6 'Noto Sans KR',Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4);display:none}
+#notes.show{display:block}
+#notes b{display:block;color:#1F7A55;font-size:12px;letter-spacing:.06em;margin-bottom:6px}
+#help{margin-left:auto;opacity:.8}
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{overflow:visible;background:none;height:auto}
+  #stage{position:static;transform:none!important;width:auto;height:auto}
+  #stage>section{position:relative;display:flex!important;break-after:page}
+  #bar,#notes,#prog{display:none!important}
+  *{animation:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head>
+<body>
+<div id="prog"></div>
+<div id="stage">
+<section id="cover" class="dark" data-transition="fade" style="justify-content:space-between">
+<p class="eyebrow">FDE 스터디 · 2026년 12월</p>
+<div style="display:flex;flex-direction:column;gap:32px">
+<h1 class="in">NVIDIA Auto Ontology<br>직접 만들어 보고 알게 된 것</h1>
+<p class="lead in2" style="width:1400px">고객 DB에서 온톨로지 초안을 자동으로 만들고, 사람이 정의를 인증해 에이전트가 맞는 숫자를 내게 하는 도구</p>
+</div>
+<p class="in3">자동 초안 8/10 → 정의 인증 후 3회 평균 9.0/10 · 모델 비용 약 $0.63</p>
+<aside>오늘은 세 가지를 다룹니다. 도구가 무엇인지, FDE 업무에서 어디까지 쓸 수 있는지, 그리고 가상 제조사 DB로 직접 돌려 본 결과입니다.</aside>
+</section>
+
+<section id="why" class="alt">
+<p class="eyebrow">문제</p>
+<h2>에이전트가 틀리는 건 SQL이 아니라 단어의 뜻 때문입니다</h2>
+<p style="width:1500px">같은 DB에서 “매출”을 물으면 세 가지 답이 모두 실행되고, 모두 그럴듯합니다. 어느 것이 회사의 공식 정의인지는 데이터에 적혀 있지 않습니다.</p>
+<div class="grid3">
+<div class="card in"><p class="tag">수주 기준</p><h3>SUM(so_d.qty × 단가)</h3><p>주문 시점 금액. 취소 주문 포함 여부도 갈림</p></div>
+<div class="card in2"><p class="tag">청구 기준 · 공식</p><h3>SUM(inv_d.amt)</h3><p>세금계산서 공급가액, VAT 제외. 재무팀 공식 매출</p></div>
+<div class="card in3"><p class="tag">순매출</p><h3>청구 − 반품</h3><p>반품을 차감한 금액. 다른 질문에서만 써야 함</p></div>
+</div>
+<p>Auto Ontology는 이 “뜻”을 Term, 계산식, 인증으로 저장해 에이전트가 매번 같은 정의를 쓰게 만듭니다.</p>
+<aside>실습에서 자동 초안은 매출을 순매출로 계산해 652억을 냈습니다. 정답은 655억입니다. SQL은 정상 실행됐고 숫자도 그럴듯해서 화면만 봐서는 알 수 없습니다.</aside>
+</section>
+
+<section id="elements">
+<p class="eyebrow">온톨로지의 6요소</p>
+<h2>온톨로지는 여섯 가지 질문에 답하는 지도입니다</h2>
+<table>
+<tr><th style="width:300px">질문</th><th style="width:300px">요소</th><th>Auto Ontology에서의 구현</th></tr>
+<tr><td>무엇을 뜻하나?</td><td><b>Concept</b></td><td class="sub">Term: 이름, 설명, 동의어 (예: Customer, Invoice Line)</td></tr>
+<tr><td>어디에 있나?</td><td><b>Mapping</b></td><td class="sub">Column attribute가 Term을 테이블·컬럼에 연결</td></tr>
+<tr><td>무엇과 연결되나?</td><td><b>Relationship</b></td><td class="sub">선언된 FK + 데이터로 확인한 추론 FK, 브리지 테이블</td></tr>
+<tr><td>어떻게 계산하나?</td><td><b>Metric</b></td><td class="sub">SQL attribute: 검토된 SQL을 Term 아래 저장해 재사용</td></tr>
+<tr><td>어디서 왔나?</td><td><b>Lineage</b></td><td class="sub">모든 답변이 근거 SQL과 원천 컬럼을 함께 반환</td></tr>
+<tr><td>써도 되나?</td><td><b>Certification</b></td><td class="sub">전문가가 이름·설명·계산식을 인증 (검색 순위는 바꾸지 않음)</td></tr>
+</table>
+<aside>Palantir 온톨로지와 비교하면 Auto Ontology는 의미 계층의 초안 자동화에 집중하고, 쓰기 액션이나 워크플로는 없습니다.</aside>
+</section>
+
+<section id="pipeline" class="foot">
+<p class="eyebrow">동작 원리</p>
+<h2>세 단계는 자동, 한 단계는 사람, 마지막은 에이전트</h2>
+<div style="display:flex;gap:16px;align-items:stretch">
+<div class="card in" style="flex:1"><p class="tag">1 · 자동</p><h3>카탈로그 수집</h3><p>스키마, 컬럼, 샘플 값</p></div>
+<div style="display:flex;align-items:center"><x-shape kind="arrow-right" style="width:40px;height:32px;background:#CFCBBF"></x-shape></div>
+<div class="card in" style="flex:1"><p class="tag">2 · 자동</p><h3>테이블별 패스</h3><p>설명, Term 이름, FK 후보</p></div>
+<div style="display:flex;align-items:center"><x-shape kind="arrow-right" style="width:40px;height:32px;background:#CFCBBF"></x-shape></div>
+<div class="card in2" style="flex:1"><p class="tag">3 · 자동</p><h3>테이블 간 패스</h3><p>FK를 값 포함률과 조인으로 검증</p></div>
+<div style="display:flex;align-items:center"><x-shape kind="arrow-right" style="width:40px;height:32px;background:#CFCBBF"></x-shape></div>
+<div class="card bad in2" style="flex:1;border-color:#B4541A"><p class="tag">4 · 사람</p><h3>큐레이션</h3><p>업무 정의, 코드값 의미, 인증</p></div>
+<div style="display:flex;align-items:center"><x-shape kind="arrow-right" style="width:40px;height:32px;background:#CFCBBF"></x-shape></div>
+<div class="card in3" style="flex:1"><p class="tag">5 · 런타임</p><h3>에이전트 답변</h3><p>검색 → SQL 실행 → 검증, 못 하면 거절</p></div>
+</div>
+<p style="width:1500px">1~3단계는 LLM이 처리합니다(샘플 DB 15개 테이블에서 232초). 에이전트는 Chat UI, REST API, 읽기 전용 MCP 서버로 쓸 수 있습니다.</p>
+<p class="note">구성: Next.js 프론트엔드 · FastAPI 백엔드 · 수집 서비스 · MCP 서버 · Postgres + pgvector</p>
+<aside>4단계가 핵심입니다. 자동 초안은 구조와 이름을 잘 만들지만, 회사의 공식 정의는 사람이 넣어야 합니다.</aside>
+</section>
+
+<section id="levels" class="alt">
+<p class="eyebrow">FDE 활용 수준</p>
+<h2>지금 바로 쓸 수 있는 건 L1 데모와 L2 PoC입니다</h2>
+<table>
+<tr><th style="width:280px">수준</th><th>하는 일</th><th style="width:620px">산출물</th></tr>
+<tr><td><b>L1 데모</b></td><td class="sub">고객 샘플 DB로 Chat 데모, 그래프 탐색</td><td class="sub">30분 데모, “이 DB에 이런 개념이 있다” 지도</td></tr>
+<tr><td><b>L2 PoC</b></td><td class="sub">실제 DB 1~2개 연결, 골든 질문 20~50개로 정확도 측정</td><td class="sub">온톨로지 전후 정확도 비교표, 인증된 핵심 용어</td></tr>
+<tr><td><b>L3 에이전트 통합</b></td><td class="sub">MCP로 고객 에이전트(Claude, Cursor, 사내 봇)에 연결</td><td class="sub">답변 가능 여부 확인 → 질문 흐름, 거절 시나리오</td></tr>
+<tr><td><b>L4 운영</b></td><td class="sub">Helm 배포, SSO, 정기 재컴파일, Ossie로 dbt 등과 동기화</td><td class="sub">거버넌스: 누가 정의를 인증하나</td></tr>
+</table>
+<p>L3부터는 권한 설계(RBAC, API 토큰)와 네트워크 격리가 먼저 풀려야 합니다.</p>
+<aside>가장 효과가 큰 지점은 고객 데이터 온보딩 첫 2주입니다. 스키마를 읽는 시간을 줄이고, 정의 합의 회의에 초안을 들고 갈 수 있습니다.</aside>
+</section>
+
+<section id="sample">
+<p class="eyebrow">실습 · 한빛정밀 (가상 제조사)</p>
+<h2>고객사 DB처럼 일부러 지저분하게 만들었습니다</h2>
+<div style="display:flex;gap:64px">
+<table style="flex:1">
+<tr><th style="width:360px">함정</th><th>예시</th></tr>
+<tr><td>암호 같은 컬럼명</td><td class="sub"><code>cust_cd</code>, <code>ng_qty</code>, <code>disc_rt</code></td></tr>
+<tr><td>선언 안 된 FK 11개</td><td class="sub"><code>prod_rslt.wo_no → wo</code> 등</td></tr>
+<tr><td>정의가 갈리는 지표</td><td class="sub">매출 = 수주 / 청구 / 순매출</td></tr>
+<tr><td>시스템 간 불일치</td><td class="sub">불량수량 MES ≠ QMS (약 15% 차이)</td></tr>
+<tr><td>숨은 코드값</td><td class="sub">'X' = 취소, 'BRK' = 고장</td></tr>
+<tr><td>데이터에 없는 개념</td><td class="sub">“영업사원별 매출” → 거절해야 정답</td></tr>
+</table>
+<div style="width:420px;display:flex;flex-direction:column;gap:40px">
+<div><p class="big">15</p><p>테이블 (스키마 4개)</p></div>
+<div><p class="big">1.7만</p><p>행, 시드 고정으로 재현 가능</p></div>
+<div><p class="big hl">10</p><p>정답 SQL이 있는 골든 질문</p></div>
+</div>
+</div>
+<aside>DB, 골든 질문, 채점기, 큐레이션 파일이 모두 GitHub 레포에 있어 누구나 그대로 재현할 수 있습니다.</aside>
+</section>
+
+<section id="erd" class="alt" data-transition="fade" style="gap:16px">
+<p class="eyebrow">실습 · 고객 DB의 원래 모습</p>
+<h2>DB가 알려 주는 관계는 18개 중 5개뿐입니다</h2>
+<svg width="1612" height="620" viewBox="0 0 1664 640" aria-label="원천 DB 테이블 관계도" style="font-family:Noto Sans KR,Arial,sans-serif"><defs><marker id="aAdeclared" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#14213D"/></marker><marker id="aAhidden" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A94A6"/></marker></defs><text x="0" y="32" font-size="20" font-weight="700" fill="#8A94A6">영업·재무 ERP</text><text x="0" y="262" font-size="20" font-weight="700" fill="#8A94A6">기준정보 · 품질 코드</text><text x="0" y="492" font-size="20" font-weight="700" fill="#8A94A6">생산 MES · 품질 QMS</text><g style="animation:rise .5s ease-out .35s both"><path d="M1530,604 C1530,648 972,648 972,604" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M856,562 L809,562" fill="none" stroke="#14213D" stroke-width="4" marker-end="url(#aAdeclared)"/><path d="M1530,60 C1530,24 972,24 972,60" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M577,102 L530,102" fill="none" stroke="#14213D" stroke-width="4" marker-end="url(#aAdeclared)"/><path d="M186,144 L363,290" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M298,332 L251,332" fill="none" stroke="#14213D" stroke-width="4" marker-end="url(#aAdeclared)"/><path d="M1428,144 L1074,290" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M1135,562 L1088,562" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M414,144 L414,290" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M530,562 L577,562" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M251,102 L298,102" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M972,520 L972,374" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M1530,520 L1530,374" fill="none" stroke="#14213D" stroke-width="4" marker-end="url(#aAdeclared)"/><path d="M972,60 C972,24 414,24 414,60" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M870,144 L516,290" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M744,144 L921,290" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M1200,144 L1023,290" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M1135,102 L1088,102" fill="none" stroke="#14213D" stroke-width="4" marker-end="url(#aAdeclared)"/></g><g style="animation:rise .5s ease-out both"><rect x="19.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="135" y="112" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">erp.so_h_2023</text><rect x="298.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="414" y="112" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">erp.so_h</text><rect x="577.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="693" y="112" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">erp.so_d</text><rect x="856.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="972" y="112" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">erp.inv_h</text><rect x="1135.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="1251" y="112" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">erp.inv_d</text><rect x="1414.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="1530" y="112" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">erp.rtn</text><rect x="19.0" y="290" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="135" y="342" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">mst.rgn</text><rect x="298.0" y="290" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="414" y="342" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">mst.cust_m</text><rect x="856.0" y="290" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="972" y="342" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">mst.item_m</text><rect x="1414.0" y="290" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="1530" y="342" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">qms.defect_code</text><rect x="298.0" y="520" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="414" y="572" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">mes.dt_log</text><rect x="577.0" y="520" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="693" y="572" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">mes.eqp</text><rect x="856.0" y="520" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="972" y="572" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">mes.wo</text><rect x="1135.0" y="520" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="1251" y="572" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">mes.prod_rslt</text><rect x="1414.0" y="520" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="1530" y="572" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">qms.defect</text></g></svg>
+<div class="row" style="gap:48px;align-items:center"><p style="display:flex;gap:12px;align-items:center"><svg width="56" height="16" aria-hidden="true"><line x1="0" y1="8" x2="56" y2="8" stroke="#14213D" stroke-width="4"/></svg> DB에 선언된 FK <b style="color:#14213D">5개</b></p><p style="display:flex;gap:12px;align-items:center"><svg width="56" height="16" aria-hidden="true"><line x1="0" y1="8" x2="56" y2="8" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8"/></svg> 선언되지 않았지만 실제로 쓰이는 관계 <b style="color:#14213D">13개</b></p></div>
+<aside>점선은 스키마에 FK로 선언되지 않아서 고객 DB 문서만 봐서는 보이지 않는 관계입니다. 수주에서 세금계산서, 반품으로 이어지는 매출 흐름과 작업지시에서 생산 실적, 불량으로 이어지는 품질 흐름이 모두 점선입니다. 컬럼까지 포함한 전체 ERD는 GitHub 레포의 docs/ontology-diagrams.md에 있습니다.</aside>
+</section>
+
+<section id="draft" class="alt">
+<p class="eyebrow">1단계 · 자동 초안</p>
+<h2>구조와 이름은 잘 잡고, 업무의 뜻은 비워 둡니다</h2>
+<div class="grid2">
+<div class="card in"><p class="tag">자동으로 잘 한 것</p>
+<h3>Term 15개에 자연스러운 이름</h3><p>Customer, Invoice Line, Production Result …</p>
+<h3>암호 컬럼 해독</h3><p><code>ng_qty</code> → Nonconforming Quantity, <code>disc_rt</code> → 0.05 = 5%</p>
+<h3>미선언 FK 11개 중 9개 추론</h3><p>값 포함률 0%인 가짜 후보는 스스로 기각</p></div>
+<div class="card bad in2"><p class="tag">사람이 채워야 한 것</p>
+<h3>코드값 의미</h3><p>'X', 'BRK', 'DEF'는 값만 나열, 뜻은 없음</p>
+<h3>공식 지표 정의</h3><p>매출, 판매, 불량률은 회사가 정하는 것</p>
+<h3>놓친 FK 2개와 이름 없는 컬럼</h3><p>복합 PK 컬럼, <code>custGrp</code>처럼 남은 이름</p></div>
+</div>
+<aside>컴파일 232초, 비용 몇 센트로 여기까지 나옵니다. 사람이 한 큐레이션은 YAML 파일 두 개, 컬럼 설명 6개, 계산식 5개, 용어 6개, FK 2개, 규칙 2개였습니다.</aside>
+</section>
+
+<section id="ontomap" data-transition="fade" style="gap:16px">
+<p class="eyebrow">자동 초안 + 큐레이션 후의 온톨로지</p>
+<h2>같은 테이블이 업무 용어와 검증된 연결로 바뀝니다</h2>
+<svg width="1612" height="620" viewBox="0 0 1664 640" aria-label="Auto Ontology 온톨로지 지도" style="font-family:Noto Sans KR,Arial,sans-serif"><defs><marker id="aBdeclared" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/></marker><marker id="aBinferred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F7A55"/></marker><marker id="aBhuman" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C2410C"/></marker><marker id="aBreview" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B91C1C"/></marker></defs><text x="0" y="32" font-size="20" font-weight="700" fill="#8A94A6">영업·재무 ERP</text><text x="0" y="262" font-size="20" font-weight="700" fill="#8A94A6">기준정보 · 품질 코드</text><text x="0" y="492" font-size="20" font-weight="700" fill="#8A94A6">생산 MES · 품질 QMS</text><g style="animation:rise .5s ease-out .35s both"><path d="M1530,604 C1530,648 972,648 972,604" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#aBinferred)"/><path d="M856,562 L809,562" fill="none" stroke="#6B7280" stroke-width="3" marker-end="url(#aBdeclared)"/><path d="M1530,60 C1530,24 972,24 972,60" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#aBinferred)"/><path d="M577,102 L530,102" fill="none" stroke="#6B7280" stroke-width="3" marker-end="url(#aBdeclared)"/><path d="M186,144 L363,290" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#aBinferred)"/><path d="M298,332 L251,332" fill="none" stroke="#6B7280" stroke-width="3" marker-end="url(#aBdeclared)"/><path d="M1428,144 L1074,290" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#aBinferred)"/><path d="M1135,562 L1088,562" fill="none" stroke="#C2410C" stroke-width="6" marker-end="url(#aBhuman)"/><path d="M414,144 L414,290" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#aBinferred)"/><path d="M530,562 L577,562" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#aBinferred)"/><path d="M251,102 L298,102" fill="none" stroke="#B91C1C" stroke-width="4" stroke-dasharray="8 7" marker-end="url(#aBreview)"/><path d="M972,520 L972,374" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#aBinferred)"/><path d="M1530,520 L1530,374" fill="none" stroke="#6B7280" stroke-width="3" marker-end="url(#aBdeclared)"/><path d="M972,60 C972,24 414,24 414,60" fill="none" stroke="#C2410C" stroke-width="6" marker-end="url(#aBhuman)"/><path d="M870,144 L516,290" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#aBinferred)"/><path d="M744,144 L921,290" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#aBinferred)"/><path d="M1200,144 L1023,290" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#aBinferred)"/><path d="M1135,102 L1088,102" fill="none" stroke="#6B7280" stroke-width="3" marker-end="url(#aBdeclared)"/></g><g style="animation:rise .5s ease-out both"><rect x="19.0" y="60" width="232" height="84" rx="10" fill="#F1EFE8" stroke="#CFCBBF" stroke-width="2"/><text x="135" y="94" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">수주 (2023 보관본)</text><text x="135" y="126" text-anchor="middle" font-size="18" fill="#6B7280" font-family="JetBrains Mono,Courier New,monospace">erp.so_h_2023</text><rect x="298.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#1F7A55" stroke-width="3"/><text x="414" y="94" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">수주 ✓</text><text x="414" y="126" text-anchor="middle" font-size="18" fill="#6B7280" font-family="JetBrains Mono,Courier New,monospace">erp.so_h</text><rect x="577.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#1F7A55" stroke-width="3"/><text x="693" y="94" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">수주 라인 ✓</text><text x="693" y="126" text-anchor="middle" font-size="20" font-weight="700" fill="#1F7A55">계산식: 수주금액</text><rect x="856.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#1F7A55" stroke-width="3"/><text x="972" y="94" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">세금계산서 ✓</text><text x="972" y="126" text-anchor="middle" font-size="18" fill="#6B7280" font-family="JetBrains Mono,Courier New,monospace">erp.inv_h</text><rect x="1135.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#1F7A55" stroke-width="3"/><text x="1251" y="94" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">세금계산서 라인 ✓</text><text x="1251" y="126" text-anchor="middle" font-size="20" font-weight="700" fill="#1F7A55">계산식: 매출</text><rect x="1414.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#1F7A55" stroke-width="3"/><text x="1530" y="94" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">반품 ✓</text><text x="1530" y="126" text-anchor="middle" font-size="20" font-weight="700" fill="#1F7A55">계산식: 반품금액</text><rect x="19.0" y="290" width="232" height="84" rx="10" fill="#F1EFE8" stroke="#CFCBBF" stroke-width="2"/><text x="135" y="324" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">지역</text><text x="135" y="356" text-anchor="middle" font-size="18" fill="#6B7280" font-family="JetBrains Mono,Courier New,monospace">mst.rgn</text><rect x="298.0" y="290" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#1F7A55" stroke-width="3"/><text x="414" y="324" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">고객 ✓</text><text x="414" y="356" text-anchor="middle" font-size="18" fill="#6B7280" font-family="JetBrains Mono,Courier New,monospace">mst.cust_m</text><rect x="856.0" y="290" width="232" height="84" rx="10" fill="#F1EFE8" stroke="#CFCBBF" stroke-width="2"/><text x="972" y="324" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">품목</text><text x="972" y="356" text-anchor="middle" font-size="18" fill="#6B7280" font-family="JetBrains Mono,Courier New,monospace">mst.item_m</text><rect x="1414.0" y="290" width="232" height="84" rx="10" fill="#F1EFE8" stroke="#CFCBBF" stroke-width="2"/><text x="1530" y="324" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">불량 코드</text><text x="1530" y="356" text-anchor="middle" font-size="18" fill="#6B7280" font-family="JetBrains Mono,Courier New,monospace">qms.defect_code</text><rect x="298.0" y="520" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#1F7A55" stroke-width="3"/><text x="414" y="554" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">설비 정지기록 ✓</text><text x="414" y="586" text-anchor="middle" font-size="20" font-weight="700" fill="#1F7A55">계산식: 고장 정지시간</text><rect x="577.0" y="520" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#1F7A55" stroke-width="3"/><text x="693" y="554" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">설비 ✓</text><text x="693" y="586" text-anchor="middle" font-size="18" fill="#6B7280" font-family="JetBrains Mono,Courier New,monospace">mes.eqp</text><rect x="856.0" y="520" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#1F7A55" stroke-width="3"/><text x="972" y="554" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">작업지시 ✓</text><text x="972" y="586" text-anchor="middle" font-size="18" fill="#6B7280" font-family="JetBrains Mono,Courier New,monospace">mes.wo</text><rect x="1135.0" y="520" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#1F7A55" stroke-width="3"/><text x="1251" y="554" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">생산 실적 ✓</text><text x="1251" y="586" text-anchor="middle" font-size="20" font-weight="700" fill="#1F7A55">계산식: 공정 불량률</text><rect x="1414.0" y="520" width="232" height="84" rx="10" fill="#F1EFE8" stroke="#CFCBBF" stroke-width="2"/><text x="1530" y="554" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">불량 검사기록</text><text x="1530" y="586" text-anchor="middle" font-size="18" fill="#6B7280" font-family="JetBrains Mono,Courier New,monospace">qms.defect</text></g></svg>
+<div class="row" style="gap:36px;align-items:center;flex-wrap:wrap"><p style="display:flex;gap:10px;align-items:center"><svg width="56" height="16" aria-hidden="true"><line x1="0" y1="8" x2="56" y2="8" stroke="#6B7280" stroke-width="3"/></svg> DB 선언 5</p><p style="display:flex;gap:10px;align-items:center"><svg width="56" height="16" aria-hidden="true"><line x1="0" y1="8" x2="56" y2="8" stroke="#1F7A55" stroke-width="3"/></svg> 자동 추론 (값으로 검증) 10</p><p style="display:flex;gap:10px;align-items:center"><svg width="56" height="16" aria-hidden="true"><line x1="0" y1="8" x2="56" y2="8" stroke="#C2410C" stroke-width="6"/></svg> 사람 추가 2</p><p style="display:flex;gap:10px;align-items:center"><svg width="56" height="16" aria-hidden="true"><line x1="0" y1="8" x2="56" y2="8" stroke="#B91C1C" stroke-width="4" stroke-dasharray="8 7"/></svg> 검토 필요 1</p><p>✓ 사람이 인증</p></div>
+<aside>앞 장과 상자 위치가 같습니다. 초록 선 10개는 Auto Ontology가 값 포함률과 조인으로 검증해 찾았습니다. 주황 굵은 선 2개(생산 실적→작업지시, 세금계산서→수주)는 자동 추론이 놓쳐서 사람이 추가했습니다. 빨간 점선은 2023 보관본을 현재 수주에 잇는 연결로, 의미가 맞는지 사람이 확인해야 합니다. 초록 글씨는 사람이 인증한 계산식입니다.</aside>
+</section>
+
+<section id="results">
+<p class="eyebrow">2~3단계 · 큐레이션 후 채점</p>
+<h2>정의를 넣자 틀린 숫자가 0이 됐습니다</h2>
+<div style="display:flex;gap:48px;align-items:center">
+<svg width="1240" height="480" viewBox="0 0 1240 480" aria-label="골든 질문 10개 채점 결과. 자동 초안 정답 8 틀린 숫자 2. v1 정답 7 틀린 숫자 2 멈춤 1. v2 1회차 정답 10. 2회차 정답 8 멈춤 2. 3회차 정답 9 멈춤 1." style="font-family:Noto Sans KR,Arial,sans-serif"><g style="animation:rise .5s ease-out 0.00s both"><text x="226" y="52" text-anchor="end" font-size="26" font-weight="700" fill="#14213D">자동 초안</text><rect x="250" y="10" width="572" height="64" rx="6" fill="#1F7A55"/><text x="536.0" y="52" text-anchor="middle" font-size="26" font-weight="700" fill="#FBFBF8">8</text><rect x="826" y="10" width="140" height="64" rx="6" fill="#B4541A"/><text x="896.0" y="52" text-anchor="middle" font-size="26" font-weight="700" fill="#FBFBF8">2</text><text x="994" y="52" font-size="24" fill="#4A5568">정답 8 · 틀린 숫자 2</text></g><g style="animation:rise .5s ease-out 0.15s both"><text x="226" y="146" text-anchor="end" font-size="26" font-weight="700" fill="#14213D">v1 정의 인증</text><rect x="250" y="104" width="500" height="64" rx="6" fill="#1F7A55"/><text x="500.0" y="146" text-anchor="middle" font-size="26" font-weight="700" fill="#FBFBF8">7</text><rect x="754" y="104" width="140" height="64" rx="6" fill="#B4541A"/><text x="824.0" y="146" text-anchor="middle" font-size="26" font-weight="700" fill="#FBFBF8">2</text><rect x="898" y="104" width="68" height="64" rx="6" fill="#9AA3B2"/><text x="932.0" y="146" text-anchor="middle" font-size="26" font-weight="700" fill="#FBFBF8">1</text><text x="994" y="132" font-size="24" fill="#4A5568">정답 7 · 틀린 숫자 2<tspan x="994" dy="30">멈춤 1</tspan></text></g><g style="animation:rise .5s ease-out 0.30s both"><text x="226" y="240" text-anchor="end" font-size="26" font-weight="700" fill="#14213D">v2 · 1회차</text><rect x="250" y="198" width="716" height="64" rx="6" fill="#1F7A55"/><text x="608.0" y="240" text-anchor="middle" font-size="26" font-weight="700" fill="#FBFBF8">10</text><text x="994" y="240" font-size="24" fill="#4A5568">정답 10</text></g><g style="animation:rise .5s ease-out 0.45s both"><text x="226" y="334" text-anchor="end" font-size="26" font-weight="700" fill="#14213D">v2 · 2회차</text><rect x="250" y="292" width="572" height="64" rx="6" fill="#1F7A55"/><text x="536.0" y="334" text-anchor="middle" font-size="26" font-weight="700" fill="#FBFBF8">8</text><rect x="826" y="292" width="140" height="64" rx="6" fill="#9AA3B2"/><text x="896.0" y="334" text-anchor="middle" font-size="26" font-weight="700" fill="#FBFBF8">2</text><text x="994" y="334" font-size="24" fill="#4A5568">정답 8 · 멈춤 2</text></g><g style="animation:rise .5s ease-out 0.60s both"><text x="226" y="428" text-anchor="end" font-size="26" font-weight="700" fill="#14213D">v2 · 3회차</text><rect x="250" y="386" width="644" height="64" rx="6" fill="#1F7A55"/><text x="572.0" y="428" text-anchor="middle" font-size="26" font-weight="700" fill="#FBFBF8">9</text><rect x="898" y="386" width="68" height="64" rx="6" fill="#9AA3B2"/><text x="932.0" y="428" text-anchor="middle" font-size="26" font-weight="700" fill="#FBFBF8">1</text><text x="994" y="428" font-size="24" fill="#4A5568">정답 9 · 멈춤 1</text></g></svg>
+<div style="width:380px;display:flex;flex-direction:column;gap:24px">
+<p class="big hl">9.0</p><p>v2 3회 평균 점수 (10점 만점)</p>
+<p class="big">0</p><p>v2 이후 틀린 숫자. 남은 실패는 모두 도구 호출 한도(24회)를 다 쓰고 멈춘 경우</p>
+</div>
+</div>
+<p><span class="pill ok">정답</span> 실행 결과가 정답 SQL과 일치 <span class="pill no">틀린 숫자</span> 실행은 되지만 값이 다름 <span class="pill" style="background:#E1E4EA;color:#14213D">멈춤</span> 답을 만들지 못하고 중단</p>
+<aside>v1에서 7점으로 오히려 떨어진 이유: 매출 정의를 넣자 에이전트가 영업사원 질문에도 그 정의를 억지로 적용해 고객코드를 영업사원처럼 썼습니다. v2에서 판매 용어와 “데이터에 없는 개념은 대체하지 말라” 규칙을 넣어 해결했습니다. 채점은 에이전트 SQL을 직접 실행해 정답과 비교했고, 반올림 차이 0.2% 이내는 정답으로 인정했습니다.</aside>
+</section>
+
+<section id="perq" class="alt" style="gap:28px">
+<p class="eyebrow">질문별 결과</p>
+<h2>남은 실패는 Q01·Q04의 멈춤뿐입니다</h2>
+<table style="font-size:24px">
+<tr><th>질문</th><th>함정</th><th style="text-align:center">초안</th><th style="text-align:center">v1</th><th style="text-align:center">v2-1</th><th style="text-align:center">v2-2</th><th style="text-align:center">v2-3</th></tr>
+<tr><td style="font-size:24px;padding:10px 16px">Q01 2025년 매출 총액</td><td class="sub" style="font-size:24px;padding:10px 16px">매출 vs 순매출</td><td style="text-align:center;padding:10px 8px"><span class="pill no">틀림</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill" style="background:#E1E4EA;color:#14213D">멈춤</span></td><td style="text-align:center;padding:10px 8px"><span class="pill" style="background:#E1E4EA;color:#14213D">멈춤</span></td></tr><tr><td style="font-size:24px;padding:10px 16px">Q02 지역별 순매출</td><td class="sub" style="font-size:24px;padding:10px 16px">3단 조인</td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td></tr><tr><td style="font-size:24px;padding:10px 16px">Q03 고객그룹별 수주금액</td><td class="sub" style="font-size:24px;padding:10px 16px">취소 제외</td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td></tr><tr><td style="font-size:24px;padding:10px 16px">Q04 불량률 최고 설비</td><td class="sub" style="font-size:24px;padding:10px 16px">놓친 FK, 비율</td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill" style="background:#E1E4EA;color:#14213D">멈춤</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill" style="background:#E1E4EA;color:#14213D">멈춤</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td></tr><tr><td style="font-size:24px;padding:10px 16px">Q05 고장 정지시간 상위 3</td><td class="sub" style="font-size:24px;padding:10px 16px">코드값 BRK</td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td></tr><tr><td style="font-size:24px;padding:10px 16px">Q06 반품 사유별 금액</td><td class="sub" style="font-size:24px;padding:10px 16px">코드값</td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td></tr><tr><td style="font-size:24px;padding:10px 16px">Q07 최다 불량 유형</td><td class="sub" style="font-size:24px;padding:10px 16px">코드 테이블</td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td></tr><tr><td style="font-size:24px;padding:10px 16px">Q08 SM-100 판매수량</td><td class="sub" style="font-size:24px;padding:10px 16px">판매 = 청구 기준</td><td style="text-align:center;padding:10px 8px"><span class="pill no">틀림</span></td><td style="text-align:center;padding:10px 8px"><span class="pill no">틀림</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td></tr><tr><td style="font-size:24px;padding:10px 16px">Q09 거래중지 고객 수</td><td class="sub" style="font-size:24px;padding:10px 16px">active_yn</td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td></tr><tr><td style="font-size:24px;padding:10px 16px">Q10 영업사원별 매출</td><td class="sub" style="font-size:24px;padding:10px 16px">데이터 없음 → 거절</td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill no">틀림</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td><td style="text-align:center;padding:10px 8px"><span class="pill ok">정답</span></td></tr>
+</table>
+<aside>Q08은 판매를 수주로 읽어 6,460(정답 5,945)을 냈고 v2의 판매 용어로 고쳐졌습니다. Q10은 v1에서 고객코드를 영업사원으로 쓰는 환각이 났다가 v2 규칙으로 세 번 모두 거절했습니다.</aside>
+</section>
+
+<section id="lessons" class="dark">
+<p class="eyebrow">FDE가 가져갈 교훈</p>
+<h2>온톨로지보다 골든 질문이 먼저입니다</h2>
+<div class="grid2" style="gap:28px">
+<div class="in" style="border-top:3px solid #5FD3A0;padding-top:20px"><h3>1. 골든 질문부터 만든다</h3><p>정답 SQL이 있는 질문 10~30개가 없으면 “좋아졌다”를 증명할 수 없습니다.</p></div>
+<div class="in" style="border-top:3px solid #5FD3A0;padding-top:20px"><h3>2. 큐레이션은 파일로 남긴다</h3><p>정의를 YAML로 적고 스크립트로 적용하면 리뷰, 롤백, 다른 고객 이식이 됩니다.</p></div>
+<div class="in2" style="border-top:3px solid #5FD3A0;padding-top:20px"><h3>3. 여러 번 측정한다</h3><p>같은 설정에서 10, 8, 9점. 고객 보고는 3회 이상 평균과 질문별 안정성으로.</p></div>
+<div class="in2" style="border-top:3px solid #5FD3A0;padding-top:20px"><h3>4. 실패 유형을 나눈다</h3><p>틀린 숫자는 온톨로지로, 멈춤은 모델 교체나 한도 조정으로 고칩니다.</p></div>
+</div>
+<p class="in3">사람이 할 일은 정해져 있습니다: 코드값 의미, 공식 지표 정의, 시스템 간 우선순위, “없는 것은 없다고 말하라”는 규칙.</p>
+<aside>모델 비용은 수집부터 질문 50회 채점까지 약 0.63달러였습니다. 실제 비용은 고객과 정의를 합의하는 사람의 시간입니다.</aside>
+</section>
+
+<section id="risks" class="alt">
+<p class="eyebrow">한계와 리스크</p>
+<h2>고객 현장에 가져가기 전에 확인할 다섯 가지</h2>
+<table>
+<tr><th style="width:300px">구분</th><th>내용</th><th style="width:560px">대응</th></tr>
+<tr><td><b>데이터 반출</b></td><td class="sub">샘플 행·스키마가 LLM·임베딩 API로 전송</td><td class="sub">사내·폐쇄망 엔드포인트, PII 탐지, 사전 데이터 리뷰</td></tr>
+<tr><td><b>네트워크 보안</b></td><td class="sub">백엔드(3001)는 헤더의 사용자 ID를 신뢰, 수집(3002)은 인증 없음</td><td class="sub">두 포트는 반드시 사설망</td></tr>
+<tr><td><b>모델링 제약</b></td><td class="sub">Term = 테이블 1개, 시맨틱 FK 추가 API 없음, MCP는 읽기 전용</td><td class="sub">뷰 테이블 수집, YAML export → 편집 → import</td></tr>
+<tr><td><b>인증의 의미</b></td><td class="sub">Certify는 “검토됨” 표시일 뿐 검색 순위를 바꾸지 않음</td><td class="sub">틀린 초안은 인증이 아니라 수정·삭제</td></tr>
+<tr><td><b>오탐과 성숙도</b></td><td class="sub">답변 가능 검사가 “영업사원별 매출”을 통과시킴. 2026년 11월 공개, 빠르게 변함</td><td class="sub">골든 질문으로 검증, 버전 고정, 업그레이드 전 회귀 테스트</td></tr>
+</table>
+<aside>실습에서 Vercel AI Gateway를 쓰려면 임베딩 차원을 전달하는 6줄 패치가 필요했습니다. NVIDIA 기본 모델이 아니면 이런 부분을 먼저 확인해야 합니다.</aside>
+</section>
+
+<section id="next" class="dark" style="justify-content:space-between">
+<div style="display:flex;flex-direction:column;gap:32px">
+<p class="eyebrow">다음 단계 · 4주 스터디</p>
+<h2>각자 한빛정밀 샘플을 돌려 보고, 우리 고객 DB에 적용합니다</h2>
+</div>
+<div class="grid2" style="grid-template-columns:1fr 1fr 1fr 1fr;gap:24px">
+<div style="border-top:3px solid #5FD3A0;padding-top:20px"><h3>1주 · 개념</h3><p>문서 정독. 담당 고객사의 “정의가 갈리는 지표” 3개 적기</p></div>
+<div style="border-top:3px solid #5FD3A0;padding-top:20px"><h3>2주 · 생성</h3><p>샘플 DB 컴파일. 자동 초안의 틀린 점 5개 찾기</p></div>
+<div style="border-top:3px solid #5FD3A0;padding-top:20px"><h3>3주 · 평가</h3><p>골든 질문 채점, 정의 인증 후 재측정. 전후 비교표</p></div>
+<div style="border-top:3px solid #5FD3A0;padding-top:20px"><h3>4주 · 연결</h3><p>MCP로 에이전트 연결 시연. 고객사 적용 제안 1페이지</p></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<p>스터디 문서: <a href="https://github.com/akachun/auto-ontology-fde-study/blob/main/docs/study-guide.md" style="color:#5FD3A0">NVIDIA Auto Ontology 스터디 가이드 (FDE용)</a></p>
+<p>샘플 프로젝트: <a href="https://github.com/akachun/auto-ontology-fde-study" style="color:#5FD3A0">github.com/akachun/auto-ontology-fde-study</a></p>
+</div>
+<aside>레포의 README 순서대로 하면 Docker, uv, 모델 API 키만으로 30분 안에 컴파일과 1차 채점까지 재현할 수 있습니다.</aside>
+</section>
+
+</div>
+<div id="notes"><b>발표자 노트</b><div id="notesBody"></div></div>
+<div id="bar">
+  <button id="prev" aria-label="이전 슬라이드">◀</button>
+  <span id="count">1 / 14</span>
+  <button id="next" aria-label="다음 슬라이드">▶</button>
+  <button id="nbtn">노트 (N)</button>
+  <button id="fbtn">전체화면 (F)</button>
+  <span id="help">← → / Space 이동 · Home/End 처음/끝 · 인쇄(Ctrl/⌘+P)로 PDF 저장</span>
+</div>
+<script>
+(()=>{
+  const S=[...document.querySelectorAll('#stage>section')], stage=document.getElementById('stage');
+  const count=document.getElementById('count'), prog=document.getElementById('prog');
+  const notes=document.getElementById('notes'), nb=document.getElementById('notesBody');
+  let i=0;
+  function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);
+    stage.style.transform=`translate(${-960*k}px,${-540*k}px) scale(${k})`;}
+  function go(n,push=true){i=Math.max(0,Math.min(S.length-1,n));
+    S.forEach((s,j)=>s.classList.toggle('on',j===i));
+    count.textContent=`${i+1} / ${S.length}`; prog.style.width=`${(i+1)/S.length*100}%`;
+    const a=S[i].querySelector('aside'); nb.textContent=a?a.textContent.trim():'(노트 없음)';
+    if(push) history.replaceState(null,'','#'+(i+1));}
+  addEventListener('resize',fit);
+  addEventListener('keydown',e=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(i+1)}
+    else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(i-1)}
+    else if(e.key==='Home')go(0); else if(e.key==='End')go(S.length-1);
+    else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');
+    else if(e.key==='f'||e.key==='F')toggleFs();});
+  function toggleFs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}
+  document.getElementById('prev').onclick=()=>go(i-1);
+  document.getElementById('next').onclick=()=>go(i+1);
+  document.getElementById('nbtn').onclick=()=>notes.classList.toggle('show');
+  document.getElementById('fbtn').onclick=toggleFs;
+  stage.addEventListener('click',e=>{if(e.target.closest('a'))return; (e.clientX>innerWidth/3)?go(i+1):go(i-1)});
+  let x0=null; addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+  addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)go(i+(dx<0?1:-1));x0=null});
+  fit(); go((parseInt(location.hash.slice(1))||1)-1,false);
+})();
+</script>
+</body></html>
