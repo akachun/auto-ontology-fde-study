@@ -94,7 +94,7 @@ figure .row{{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13.5px;color:var
 figure .row p{{margin:0;gap:8px!important}} figure .row svg{{width:40px;height:12px}}
 .more{{font-size:14.5px;color:var(--soft)}}
 .top{{position:fixed;right:20px;bottom:20px;background:var(--ink);color:var(--paper);text-decoration:none;border-radius:20px;padding:6px 14px;font-size:13px;opacity:.85}}
-@media (max-width:900px){{.wrap{{grid-template-columns:1fr;gap:0}} nav{{position:static;max-height:none;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}} h1{{font-size:30px}}}}
+@media (max-width:900px){{.wrap{{grid-template-columns:1fr;gap:0}} nav{{position:static;max-height:none;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}} nav a.l3{{display:none}} nav a.l2{{margin-top:2px}} h1{{font-size:30px}}}}
 @media print{{nav,.top{{display:none}} .wrap{{display:block;padding:0}} h2{{break-before:page}} figure,table,.pipe{{break-inside:avoid}}}}
 </style></head><body>
 <div class="wrap">
