@@ -135,25 +135,34 @@ erDiagram
   erp_so_h ||..o{ erp_inv_h : "so_no (사람 추가)"
 ```
 
+**읽는 법**
+
+- DB 스키마만 보면 테이블 15개 중 대부분이 따로 떨어져 있습니다. 실제 업무 흐름(수주 → 세금계산서 → 반품, 작업지시 → 생산 실적 → 불량)은 점선으로만 이어집니다.
+- `erp.so_h_2023.so_no` → `erp.so_h.so_no`: 자동으로 만들어졌지만 의미가 맞는지 사람이 확인해야 하는 관계입니다.
+- `mes.prod_rslt.wo_no` → `mes.wo.wo_no`: 자동 추론이 놓쳐서 사람이 추가한 관계입니다.
+- `erp.inv_h.so_no` → `erp.so_h.so_no`: 자동 추론이 놓쳐서 사람이 추가한 관계입니다.
+
 ## 2. Auto Ontology가 만든 온톨로지
 
 상자 하나가 업무 개념(Term) 하나입니다. 선 색은 그 연결이 어떻게 생겼는지를 뜻합니다. ✓는 사람이 인증한 Term, 둥근 상자는 인증된 계산식(SQL attribute)입니다.
 
 | 선 | 뜻 | 개수 |
 | --- | --- | --- |
-| 실선 #6B7280 | DB 선언 | 5 |
-| 실선 #1F7A55 | 자동 추론 (값으로 검증) | 10 |
-| 실선 #C2410C | 사람 추가 | 2 |
-| 점선 #B91C1C | 검토 필요 | 1 |
+| 회색 실선 | DB 선언 | 5 |
+| 초록 실선 | 자동 추론 (값으로 검증) | 10 |
+| 주황 굵은 실선 | 사람 추가 | 2 |
+| 빨간 점선 | 검토 필요 | 1 |
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph mst["기준정보 (mst)"]
+    direction LR
     T0["<b>고객 ✓</b><br/>Customer<br/><i>mst.cust_m</i>"]
     T7["<b>품목</b><br/>Item<br/><i>mst.item_m</i>"]
     T9["<b>지역</b><br/>Region<br/><i>mst.rgn</i>"]
   end
   subgraph erp["영업·재무 ERP (erp)"]
+    direction LR
     T5["<b>세금계산서 ✓</b><br/>Invoice<br/><i>erp.inv_h</i>"]
     T6["<b>세금계산서 라인 ✓</b><br/>Invoice Line<br/><i>erp.inv_d</i>"]
     T10["<b>반품 ✓</b><br/>Return Transaction<br/><i>erp.rtn</i>"]
@@ -162,12 +171,14 @@ flowchart LR
     T13["<b>수주 라인 ✓</b><br/>Sales Order Line<br/><i>erp.so_d</i>"]
   end
   subgraph mes["생산 MES (mes)"]
+    direction LR
     T3["<b>설비 정지기록 ✓</b><br/>Downtime Log<br/><i>mes.dt_log</i>"]
     T4["<b>설비 ✓</b><br/>Equipment<br/><i>mes.eqp</i>"]
     T8["<b>생산 실적 ✓</b><br/>Production Result<br/><i>mes.prod_rslt</i>"]
     T14["<b>작업지시 ✓</b><br/>Work Order<br/><i>mes.wo</i>"]
   end
   subgraph qms["품질 QMS (qms)"]
+    direction LR
     T1["<b>불량 검사기록</b><br/>Defect<br/><i>qms.defect</i>"]
     T2["<b>불량 코드</b><br/>Defect Code<br/><i>qms.defect_code</i>"]
   end
@@ -189,15 +200,15 @@ flowchart LR
   T6 -->|"inv_no"| T5
   T8 -->|"wo_no"| T14
   T5 -->|"so_no"| T11
-  M0(["고장 정지시간<br/><i>SUM(EXTRACT(EPOCH</i>"]) -.- T3
+  M0(["계산식: 고장 정지시간"]) -.- T3
   style M0 fill:#E8F5EE,stroke:#1F7A55
-  M1(["수주금액<br/><i>SUM(so_d.qty * so_d.unit_prc * (1 - so_d.disc_rt))</i>"]) -.- T13
+  M1(["계산식: 수주금액"]) -.- T13
   style M1 fill:#E8F5EE,stroke:#1F7A55
-  M2(["공정 불량률<br/><i>SUM(prod_rslt.ng_qty)::numeric / NULLIF(SUM(prod_rslt.good_q</i>"]) -.- T8
+  M2(["계산식: 공정 불량률"]) -.- T8
   style M2 fill:#E8F5EE,stroke:#1F7A55
-  M3(["반품금액<br/><i>SUM(rtn.rtn_amt)</i>"]) -.- T10
+  M3(["계산식: 반품금액"]) -.- T10
   style M3 fill:#E8F5EE,stroke:#1F7A55
-  M4(["매출<br/><i>SUM(inv_d.amt)</i>"]) -.- T6
+  M4(["계산식: 매출"]) -.- T6
   style M4 fill:#E8F5EE,stroke:#1F7A55
   linkStyle 0 stroke:#1F7A55,stroke-width:2px
   linkStyle 1 stroke:#6B7280,stroke-width:2px
@@ -223,6 +234,12 @@ flowchart LR
   linkStyle 21 stroke:#9CA3AF,stroke-width:1px
   linkStyle 22 stroke:#9CA3AF,stroke-width:1px
 ```
+
+**읽는 법**
+
+- 에이전트는 질문 속 단어(예: “매출”)를 이 지도의 상자에 연결하고, 선을 따라 조인 경로를 정합니다.
+- 계산식 상자는 사람이 인증한 공식 정의입니다. 이 상자가 없는 지표는 에이전트가 매번 스스로 해석합니다.
+- ✓가 없는 상자는 아직 사람이 검토하지 않은 자동 초안입니다.
 
 ## 3. 용어 카드
 

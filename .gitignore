@@ -4,3 +4,4 @@
 **/*.after_import.yaml
 __pycache__/
 .DS_Store
+.gstack/
