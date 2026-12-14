@@ -1,0 +1,17 @@
+# Korean business names for the diagrams (scripts/make_diagrams.py --labels)
+terms:
+  Customer: 고객
+  Region: 지역
+  Item: 품목
+  Sales Order: 수주
+  Sales Order (hanbit_mfg.erp.so_h_2023): 수주 (2023 보관본)
+  Sales Order Line: 수주 라인
+  Invoice: 세금계산서
+  Invoice Line: 세금계산서 라인
+  Return Transaction: 반품
+  Equipment: 설비
+  Work Order: 작업지시
+  Production Result: 생산 실적
+  Downtime Log: 설비 정지기록
+  Defect: 불량 검사기록
+  Defect Code: 불량 코드

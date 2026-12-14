@@ -188,6 +188,8 @@ FDE라는 직무와 온톨로지를 대중화한 것은 Palantir입니다. Palan
 
 ### 실습 데이터
 
+> 테이블 관계(ERD)와 생성된 온톨로지 지도는 [ontology-diagrams.md](ontology-diagrams.md)에서 그림으로 볼 수 있습니다.
+
 일부러 고객사 DB처럼 지저분하게 만들었습니다. 스키마 4개(mst·erp·mes·qms), 테이블 15개, 약 1.7만 행입니다.
 
 | 함정 | 예시 |

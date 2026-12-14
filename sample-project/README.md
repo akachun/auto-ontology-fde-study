@@ -29,7 +29,9 @@ scripts/run_gold.py        골든 SQL 실행
 scripts/ask.py             REST로 질문하고 답변·SQL 저장
 scripts/grade.py           에이전트 SQL을 실행해 정답 SQL 결과와 비교 (실행 정확도)
 scripts/curate.py          curation_*.yaml 을 REST API로 적용 (--fks: 시맨틱 FK 추가)
+scripts/make_diagrams.py   export YAML → ERD·온톨로지 지도·용어 카드 (Mermaid)
 scripts/set_key.py         macOS 입력창으로 모델 키를 .env 에 저장 (화면 출력 없음)
+ontology/labels_ko.yaml    다이어그램용 한국어 Term 이름
 ontology/curation_v1.yaml  사람의 큐레이션 1차: 컬럼 설명, SQL attribute, 용어, 인증, FK
 ontology/curation_v2.yaml  2차: 판매 용어, 환각 방지 커스텀 프롬프트
 ontology/draft_v0.*        자동 초안 export (Ossie / 네이티브)
@@ -119,3 +121,14 @@ RERANK_MODEL=cohere/rerank-v3.5
 | v2 큐레이션 | 10 · 8 · 9 (3회 평균 9.0) | 틀린 숫자 0. 남은 실패는 모두 도구 한도(24회) 초과로 멈춘 경우 |
 
 모델 비용은 수집·컴파일·큐레이션·질문 50회 채점까지 약 $0.63였습니다. 해석은 상위 폴더의 `docs/study-guide.md` 실습 섹션에 있습니다.
+
+## 다이어그램 다시 그리기
+
+고객 DB로 돌린 뒤에도 같은 방식으로 그릴 수 있습니다. Settings → Import/Export에서 네이티브 형식(`auto_ontology`)으로 내보낸 파일을 넣습니다.
+
+```bash
+uv run --no-project --with pyyaml python scripts/make_diagrams.py ontology/curated_v1.auto_ontology.yaml \
+  --labels ontology/labels_ko.yaml --curation ontology/curation_v1.yaml --out ../docs/ontology-diagrams.md
+```
+
+결과는 [`docs/ontology-diagrams.md`](../docs/ontology-diagrams.md)에 있습니다(GitHub에서 바로 그려짐).
