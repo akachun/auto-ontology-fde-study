@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NVIDIA Auto Ontology 스터디 가이드 (FDE용)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--ink:#14213D;--paper:#F6F5F0;--paper2:#E9E7DF;--soft:#4A5568;--accent:#1F7A55;--warn:#B4541A;--line:#CFCBBF}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.8 'Noto Sans KR',Arial,sans-serif;word-break:keep-all}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:56px;max-width:1240px;margin:0 auto;padding:48px 28px 96px}
+nav{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;font-size:13.5px;line-height:1.5;padding-right:8px}
+nav .home{display:block;color:var(--accent);font-weight:700;text-decoration:none;margin-bottom:14px;font-size:13px}
+nav a{display:block;color:var(--soft);text-decoration:none;padding:4px 10px;border-left:2px solid transparent}
+nav a.l2{color:var(--ink);font-weight:700;margin-top:10px}
+nav a.l3{padding-left:20px}
+nav a:hover,nav a.on{color:var(--accent);border-left-color:var(--accent)}
+main{min-width:0;max-width:860px}
+h1{font-size:38px;line-height:1.3;margin:0 0 6px}
+h1+p{color:var(--soft);margin-top:0}
+h2{font-size:27px;line-height:1.35;margin:64px 0 14px;padding-top:20px;border-top:2px solid var(--ink)}
+h3{font-size:19.5px;margin:36px 0 8px}
+a{color:var(--accent)}
+strong{color:var(--ink)}
+code{font:0.88em 'JetBrains Mono',monospace;background:var(--paper2);padding:1px 5px;border-radius:4px}
+pre{background:#0F1A30;color:#E9E7DF;padding:16px 18px;border-radius:10px;overflow:auto} pre code{background:none;color:inherit;padding:0}
+blockquote{margin:18px 0;padding:10px 18px;border-left:4px solid var(--accent);background:#fff;border-radius:0 8px 8px 0;color:var(--soft)}
+.tw{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6;background:#fff}
+th{text-align:left;background:var(--ink);color:var(--paper);font-weight:500;padding:9px 12px;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid #E3E0D6;vertical-align:top}
+tr:nth-child(even) td{background:#FBFAF6}
+.pipe{display:flex;align-items:stretch;gap:8px;margin:22px 0;flex-wrap:wrap}
+.pipe .st{flex:1 1 130px;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.pipe .st span{font-size:12px;font-weight:700;color:var(--accent)} .pipe .st b{font-size:15.5px} .pipe .st i{font-style:normal;font-size:13px;color:var(--soft);line-height:1.5}
+.pipe .st.human{border-color:var(--warn)} .pipe .st.human span{color:var(--warn)}
+.pipe em{align-self:center;font-style:normal;color:#9A968A;font-size:20px}
+figure{margin:26px 0;background:var(--paper2);border-radius:12px;padding:18px 20px 14px}
+figcaption{font-weight:700;font-size:15px;margin-bottom:8px}
+figure svg{display:block;height:auto}
+figure .row{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13.5px;color:var(--soft);margin-top:6px}
+figure .row p{margin:0;gap:8px!important} figure .row svg{width:40px;height:12px}
+.more{font-size:14.5px;color:var(--soft)}
+.top{position:fixed;right:20px;bottom:20px;background:var(--ink);color:var(--paper);text-decoration:none;border-radius:20px;padding:6px 14px;font-size:13px;opacity:.85}
+@media (max-width:900px){.wrap{grid-template-columns:1fr;gap:0} nav{position:static;max-height:none;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px} h1{font-size:30px}}
+@media print{nav,.top{display:none} .wrap{display:block;padding:0} h2{break-before:page} figure,table,.pipe{break-inside:avoid}}
+</style></head><body>
+<div class="wrap">
+<nav aria-label="목차"><a class="home" href="./">← 스터디 홈</a><a class="l2" href="#한눈에-보기">한눈에 보기</a><a class="l2" href="#온톨로지-기본-지식">온톨로지 기본 지식</a><a class="l3" href="#핵심-용어">핵심 용어</a><a class="l3" href="#비슷한-개념과의-차이">비슷한 개념과의 차이</a><a class="l3" href="#에이전트-시대에-온톨로지가-다시-중요해진-이유">에이전트 시대에 온톨로지가 다시 중요해진 이유</a><a class="l3" href="#좋은-온톨로지를-판단하는-기준">좋은 온톨로지를 판단하는 기준</a><a class="l2" href="#auto-ontology의-구성">Auto Ontology의 구성</a><a class="l3" href="#서비스-구성">서비스 구성</a><a class="l2" href="#동작-원리">동작 원리</a><a class="l2" href="#외부-리서치와-생태계">외부 리서치와 생태계</a><a class="l3" href="#발표와-주장">발표와 주장</a><a class="l3" href="#벤치마크가-측정하는-것">벤치마크가 측정하는 것</a><a class="l3" href="#관련-연구">관련 연구</a><a class="l3" href="#apache-ossie-시맨틱-모델-교환-표준">Apache Ossie: 시맨틱 모델 교환 표준</a><a class="l3" href="#palantir-ontology와의-비교">Palantir Ontology와의 비교</a><a class="l2" href="#fde-업무에서의-활용">FDE 업무에서의 활용</a><a class="l3" href="#활용-수준">활용 수준</a><a class="l3" href="#프로젝트-플레이북">프로젝트 플레이북</a><a class="l3" href="#적합성-판단">적합성 판단</a><a class="l3" href="#고객에게-설명할-때-쓸-문장">고객에게 설명할 때 쓸 문장</a><a class="l2" href="#실습-한빛정밀-샘플-프로젝트">실습: 한빛정밀 샘플 프로젝트</a><a class="l3" href="#실습-데이터">실습 데이터</a><a class="l3" href="#실행-환경과-비용">실행 환경과 비용</a><a class="l3" href="#1단계-자동-초안의-품질">1단계: 자동 초안의 품질</a><a class="l3" href="#2단계-큐레이션-사람의-작업을-코드로">2단계: 큐레이션 (사람의 작업을 코드로)</a><a class="l3" href="#3단계-골든-질문-채점-결과">3단계: 골든 질문 채점 결과</a><a class="l3" href="#결과-해석">결과 해석</a><a class="l3" href="#실습에서-발견한-제품-한계">실습에서 발견한 제품 한계</a><a class="l3" href="#fde가-가져갈-교훈">FDE가 가져갈 교훈</a><a class="l3" href="#산출물-위치">산출물 위치</a><a class="l2" href="#한계와-리스크">한계와 리스크</a><a class="l2" href="#학습-로드맵과-참고자료">학습 로드맵과 참고자료</a><a class="l3" href="#참고자료">참고자료</a></nav>
+<main><h1 id="nvidia-auto-ontology-스터디-가이드-fde용">NVIDIA Auto Ontology 스터디 가이드 (FDE용)</h1>
+<p>2026-12-14 기준</p>
+<h2 id="한눈에-보기">한눈에 보기</h2>
+<p>NVIDIA Auto Ontology는 고객사 DB의 스키마·메타데이터·쿼리 이력을 읽어 <strong>온톨로지 초안을 자동 생성</strong>하고, 그 온톨로지를 근거로 <strong>에이전트가 검증된 SQL로 답하게 하는</strong> 오픈소스(Apache-2.0) 라이브러리입니다. FDE 관점에서는 "고객 데이터 온보딩 → 비즈니스 용어 정의 → 에이전트 연결"의 첫 2~3주 작업을 며칠로 줄이는 도구로 보는 것이 정확합니다.</p>
+<ul>
+<li><strong>자동으로 해주는 것:</strong> 테이블·컬럼 설명, 비즈니스 용어(Term)와 동의어, 선언되지 않은 FK 추론(데이터로 검증), 쿼리 이력 기반 계산식(SQL attribute) 제안, pgvector 임베딩.</li>
+<li><strong>사람이 해야 하는 것:</strong> "매출이 무엇인가" 같은 비즈니스 정의 확정, 인증(Certify), 골든 질문셋 기반 평가. README도 "Auto는 첫 초안까지"라고 못박고 있습니다.</li>
+<li><strong>노출 방식:</strong> 웹 UI(Chat·그래프 탐색), REST API, MCP 서버(읽기 전용), Agent Skills 3종. Claude/Cursor 같은 에이전트에 MCP로 바로 붙일 수 있습니다.</li>
+<li><strong>이식성:</strong> Apache Ossie(구 OSI) YAML로 import/export — dbt, Databricks, Snowflake 등의 시맨틱 모델과 교환 가능.</li>
+<li><strong>실습 결과 요약:</strong> 가상 제조사 "한빛정밀" DB(15개 테이블, FK 일부 미선언)로 로컬에서 직접 구축·검증했습니다. 결과는 아래 <em>실습</em> 섹션에 있습니다.</li>
+</ul>
+<p><strong>우리 팀의 결론(초안):</strong> 정형 데이터 기반 "Talk-to-your-data" PoC의 기본 도구로 바로 쓸 만합니다. 다만 운영형 액션(쓰기), 다중 테이블 Term, 비정형 데이터는 아직 범위 밖이라 Palantir식 운영 온톨로지를 대체하지는 않습니다.</p>
+<p><strong>실습 결과:</strong> 샘플 DB(테이블 15개)에서 자동 초안만으로 골든 질문 10개 중 8개를 맞혔고, 사람이 업무 정의를 넣은 뒤 3회 평균 9.0점이 됐습니다. 틀린 숫자는 모두 사라졌고, 남은 실패는 에이전트가 답을 만들지 못하고 멈춘 경우입니다. 모델 비용은 전체 실습에 약 $0.63이었습니다(아래 "실습" 섹션).</p>
+<h2 id="온톨로지-기본-지식">온톨로지 기본 지식</h2>
+<p>온톨로지는 "사람들이 묻는 개념"과 "그 개념이 실제로 저장된 데이터" 사이의 공유되고 관리되는 지도입니다. 데이터 사전이 "컬럼이 무엇인가"를 말한다면, 온톨로지는 "이 비즈니스 개념은 무엇이고, 무엇과 연결되며, 어떻게 계산하는가"를 말합니다.</p>
+<h3 id="핵심-용어">핵심 용어</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>뜻</th>
+<th>제조사 예시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>개념(Class/Concept/Entity)</td>
+<td>비즈니스가 다루는 '것'의 유형</td>
+<td>고객, 주문, 설비, 작업지시</td>
+</tr>
+<tr>
+<td>인스턴스(Individual/Object)</td>
+<td>개념의 실제 한 건</td>
+<td>고객 C0001 대성모터스</td>
+</tr>
+<tr>
+<td>속성(Property/Attribute)</td>
+<td>개념이 갖는 값</td>
+<td>고객그룹, 등록일</td>
+</tr>
+<tr>
+<td>관계(Relation/Link)</td>
+<td>개념 간 연결, 방향과 다중성 포함</td>
+<td>주문 N:1 고객, 작업지시 N:1 설비</td>
+</tr>
+<tr>
+<td>측정값(Metric/Measure)</td>
+<td>재사용되는 계산식, grain과 단위 포함</td>
+<td>매출 = 세금계산서 공급가액 합</td>
+</tr>
+<tr>
+<td>매핑(Mapping)</td>
+<td>개념·속성을 물리 테이블·컬럼에 연결</td>
+<td>고객 → mst.cust_m</td>
+</tr>
+<tr>
+<td>계보(Lineage)</td>
+<td>값이 어디서 왔는지</td>
+<td>매출 → erp.inv_d.amt</td>
+</tr>
+<tr>
+<td>인증(Certification)</td>
+<td>전문가가 검토·승인했다는 표시</td>
+<td>재무팀이 매출 정의 승인</td>
+</tr>
+<tr>
+<td>택소노미(Taxonomy)</td>
+<td>상하위 분류 체계 (온톨로지의 일부)</td>
+<td>품목 → 완제품/반제품/원자재</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="비슷한-개념과의-차이">비슷한 개념과의 차이</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>무엇을 담나</th>
+<th>대표 기술</th>
+<th>강점</th>
+<th>약점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>데이터 카탈로그</td>
+<td>테이블·컬럼 메타데이터, 소유자, 태그</td>
+<td>DataHub, Unity Catalog</td>
+<td>자산 검색과 거버넌스</td>
+<td>비즈니스 의미·계산식이 약함</td>
+</tr>
+<tr>
+<td>시맨틱 레이어</td>
+<td>지표·차원·조인 정의</td>
+<td>dbt MetricFlow, Cube, LookML</td>
+<td>BI 지표 일관성</td>
+<td>사전에 정의한 지표만 답함</td>
+</tr>
+<tr>
+<td>형식 온톨로지</td>
+<td>클래스·관계·공리, 추론 규칙</td>
+<td>RDF/OWL, SPARQL</td>
+<td>표준·추론·연합</td>
+<td>구축 비용이 높고 SQL 세계와 거리</td>
+</tr>
+<tr>
+<td>지식 그래프</td>
+<td>엔티티와 관계의 인스턴스 그래프</td>
+<td>Neo4j, GraphRAG</td>
+<td>다단계 관계 탐색</td>
+<td>스키마·지표 정의가 따로 필요</td>
+</tr>
+<tr>
+<td>운영 온톨로지</td>
+<td>객체·링크 + 액션(쓰기)·함수</td>
+<td>Palantir Foundry Ontology</td>
+<td>의사결정을 시스템에 반영</td>
+<td>플랫폼 종속, 고비용</td>
+</tr>
+<tr>
+<td>Auto Ontology</td>
+<td>용어·매핑·관계·계산식·계보·인증</td>
+<td>Postgres+pgvector, MCP, Ossie</td>
+<td>자동 초안 + 에이전트 근거 제공</td>
+<td>읽기 전용, 정형 데이터 중심</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="에이전트-시대에-온톨로지가-다시-중요해진-이유">에이전트 시대에 온톨로지가 다시 중요해진 이유</h3>
+<ul>
+<li>LLM은 SQL 문법은 잘 쓰지만 <strong>"우리 회사에서 매출이 무엇인지"는 모릅니다.</strong> 틀린 숫자를 빠르게 내는 것은 가치가 없습니다.</li>
+<li>테이블 수백 개의 스키마 전체를 프롬프트에 넣을 수 없습니다. 질문에 맞는 개념·조인만 검색해 주는 계층이 필요합니다.</li>
+<li>여러 시스템(ERP·MES·QMS)이 같은 단어를 다르게 씁니다. 정의를 한 곳에서 관리해야 사람·에이전트·대시보드가 같은 답을 냅니다.</li>
+</ul>
+<h3 id="좋은-온톨로지를-판단하는-기준">좋은 온톨로지를 판단하는 기준</h3>
+<ol>
+<li><strong>질문 계약(Question contract):</strong> 실제 사용자가 묻는 질문과 전문가가 검증한 정답 SQL이 먼저 있습니다.</li>
+<li><strong>관계 계약:</strong> 방향, 1:N/N:M 다중성, NULL·중복 키, fan-out 위험이 기록됩니다.</li>
+<li><strong>측정값 계약:</strong> 식, grain, 단위, 가산성(합쳐도 되는 차원), 분모·필터, 기간 기준이 기록됩니다. 비율의 평균은 평균의 비율이 아닙니다.</li>
+<li><strong>측정 가능한 효과:</strong> 같은 에이전트에 온톨로지가 있을 때와 없을 때의 정확도, 툴 호출 수, 토큰을 비교합니다.</li>
+</ol>
+<h2 id="auto-ontology의-구성">Auto Ontology의 구성</h2>
+<p>Auto Ontology의 온톨로지는 엄밀한 OWL이 아니라 <strong>에이전트가 SQL을 정확히 쓰는 데 필요한 6가지 질문에 답하는 실용적 시맨틱 그래프</strong>입니다. 내부 용어로는 Term(용어) = 테이블 1개, Column attribute = 컬럼, SQL attribute = 계산식입니다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>질문</th>
+<th>요소</th>
+<th>Auto Ontology에서의 구현</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>무엇을 뜻하나?</td>
+<td>Concept</td>
+<td>Term: 이름, 설명, 동의어 (예: Customer, Invoice Line)</td>
+</tr>
+<tr>
+<td>어디에 있나?</td>
+<td>Mapping</td>
+<td>Column attribute가 Term을 테이블·컬럼에 연결</td>
+</tr>
+<tr>
+<td>무엇과 연결되나?</td>
+<td>Relationship</td>
+<td>선언된 FK + 데이터로 확인된 추론 FK(semantic FK), 브리지 테이블</td>
+</tr>
+<tr>
+<td>어떻게 계산하나?</td>
+<td>Metric</td>
+<td>SQL attribute: 검토된 SQL을 Term 아래 저장해 재사용</td>
+</tr>
+<tr>
+<td>어디서 왔나?</td>
+<td>Lineage</td>
+<td>모든 Term·속성이 원천 테이블·컬럼을 가리키고, 모든 답변이 SQL을 함께 반환</td>
+</tr>
+<tr>
+<td>써도 되나?</td>
+<td>Certification</td>
+<td>전문가가 이름·설명·속성을 인증. 단, 인증이 검색 순위를 바꾸지는 않음</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="서비스-구성">서비스 구성</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>컴포넌트</th>
+<th>기술</th>
+<th>역할</th>
+<th>포트</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frontend</td>
+<td>Next.js, Better Auth, Prisma</td>
+<td>웹 UI(Chat, 카탈로그, 그래프), 인증·RBAC, 공개 API 게이트웨이</td>
+<td>3000</td>
+</tr>
+<tr>
+<td>Backend</td>
+<td>FastAPI, LangChain</td>
+<td>Text-to-SQL ReAct 에이전트, 카탈로그·온톨로지 API</td>
+<td>3001</td>
+</tr>
+<tr>
+<td>Ingestion service</td>
+<td>FastAPI</td>
+<td>카탈로그 수집, 시맨틱 컴파일</td>
+<td>3002</td>
+</tr>
+<tr>
+<td>MCP server</td>
+<td>FastMCP</td>
+<td>읽기 전용 에이전트 도구 9개</td>
+<td>3003</td>
+</tr>
+<tr>
+<td>저장소</td>
+<td>PostgreSQL 17 + pgvector</td>
+<td>카탈로그, 온톨로지, 임베딩(2048차원 halfvec)</td>
+<td>5432</td>
+</tr>
+<tr>
+<td>모델</td>
+<td>NVIDIA NIM 또는 OpenAI 호환</td>
+<td>REASONING, NON_REASONING, EMBED, RERANK 4개 역할</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>소스 커넥터 12종:</strong> PostgreSQL, MySQL, Oracle, Databricks, Snowflake, ClickHouse, Trino, BigQuery, Kyuubi, HeavyDB, Microsoft Fabric, DuckDB, SQLite.</li>
+<li><strong>MCP 도구:</strong> <code>check_readiness</code>, <code>search_terms</code>, <code>get_term</code>, <code>get_term_columns</code>, <code>get_term_sql_attributes</code>, <code>get_sql_attribute</code>, <code>describe_table</code>, <code>check_answerable</code>, <code>ask_question</code>. 쓰기는 REST API로만 가능합니다.</li>
+<li><strong>Agent Skills:</strong> <code>nvidia-ontology-setup</code>(설치·연결), <code>nvidia-ontology-management</code>(모델링·인증·배포), <code>nvidia-ontology-query</code>(질의·검증). Claude Code 같은 코딩 에이전트에 붙여 운영 절차를 가르칩니다.</li>
+<li><strong>선택 기능:</strong> PII 탐지(기본 off), KumoRFM 예측(<code>predict</code>, 기본 off), HashiCorp Vault 자격증명 저장, Helm 차트 배포.</li>
+</ul>
+<h2 id="동작-원리">동작 원리</h2>
+<p>생성 단계는 LLM이 초안을 쓰고 SQL로 검증하며, 답변 단계는 LLM이 도구를 골라 쓰되 SQL 검사를 통과한 답만 내보냅니다.</p>
+<div class="pipe">
+<div class="st"><span>1 · 자동</span><b>카탈로그 수집</b><i>스키마, 컬럼, 샘플 값</i></div><em>→</em>
+<div class="st"><span>2 · 자동</span><b>테이블별 패스</b><i>설명, Term 이름, FK 후보</i></div><em>→</em>
+<div class="st"><span>3 · 자동</span><b>테이블 간 패스</b><i>FK를 값 포함률과 조인으로 검증</i></div><em>→</em>
+<div class="st human"><span>4 · 사람</span><b>큐레이션</b><i>업무 정의, 코드값 의미, 인증</i></div><em>→</em>
+<div class="st"><span>5 · 런타임</span><b>에이전트 답변</b><i>retrieve → run_sql → submit, 못 하면 거절</i></div>
+</div>
+<ul>
+<li><strong>추론 FK는 데이터로 확인합니다.</strong> 임베딩 + LLM이 후보를 고르고, 두 컬럼의 값 분포를 비교한 뒤 실제 조인이 행을 반환할 때만 저장합니다(<code>semantic_fk_validation_enabled</code>).</li>
+<li><strong>컴파일은 증분입니다.</strong> Term이 없는 테이블만 다시 처리하므로 사람이 수정한 내용은 덮어쓰지 않습니다. 다만 조인의 기본 FK 선택은 매번 다시 고릅니다.</li>
+<li><strong>답변 루프에는 별도의 SQL 심판 모델이 없습니다.</strong> 대신 <code>run_sql</code>·<code>submit</code>이 카탈로그에 없는 테이블·컬럼, <code>retrieve</code>가 보여주지 않은 테이블, 조인 fan-out, 빈 결과를 결정적으로 거릅니다.</li>
+<li><strong>답할 수 없으면 거절합니다.</strong> 툴 예산(24회, SQL 10회)을 다 쓰면 "이 데이터로는 답할 수 없음"으로 끝납니다. MCP 클라이언트는 <code>check_answerable</code>로 미리 커버리지를 확인해 되물을 수 있습니다.</li>
+<li><strong>LLM을 부르는 단계와 아닌 단계:</strong> 생성에서는 샘플링·프로파일링·term family 그룹핑이 결정적(SQL/규칙)이고, 답변에서는 <code>retrieve</code>도 임베딩 + SQL만 씁니다.</li>
+</ul>
+<h2 id="외부-리서치와-생태계">외부 리서치와 생태계</h2>
+<p>외부 근거는 "시맨틱 레이어/온톨로지가 다중 테이블 질문의 정확도를 의미 있게 올린다"는 방향으로 일치합니다. 다만 크기는 벤치마크마다 크게 다르고, 상당수가 벤더 자체 측정입니다.</p>
+<h3 id="발표와-주장">발표와 주장</h3>
+<ul>
+<li>2026년 11월 Apache-2.0로 공개되었고, 기본 모델은 Nemotron(NVIDIA NIM)이며 OpenAI 호환 엔드포인트를 받습니다 (<a href="https://www.marktechpost.com/2026/11/01/nvidia-auto-ontology-open-source-semantic-layer-ai-agents/" target="_blank" rel="noopener">MarkTechPost 기사</a>, 검색 요약 기준·본문은 403으로 미확인).</li>
+<li>README는 <a href="https://bird-interact.github.io/" target="_blank" rel="noopener">BIRD-Interact</a>와 <a href="https://beaverbench.github.io/" target="_blank" rel="noopener">BEAVER</a> 리더보드 1위를 배지로 표시합니다. 리더보드 페이지에서 점수는 직접 확인하지 못했습니다.</li>
+<li>"온톨로지 생성 90% 단축" 같은 수치는 자체 보고입니다. 고객에게는 인용하지 말고 우리 평가 결과로 말해야 합니다.</li>
+</ul>
+<h3 id="벤치마크가-측정하는-것">벤치마크가 측정하는 것</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>벤치마크</th>
+<th>내용</th>
+<th>FDE에게의 의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://beaverbench.github.io/" target="_blank" rel="noopener">BEAVER</a></td>
+<td>실제 기업 데이터 웨어하우스, 19개 도메인 812개 테이블, 9,128개 쿼리</td>
+<td>고객사처럼 지저분한 대규모 DB에서의 정확도</td>
+</tr>
+<tr>
+<td><a href="https://bird-interact.github.io/" target="_blank" rel="noopener">BIRD-Interact</a></td>
+<td>사용자 시뮬레이터와 대화하며 모호한 질문을 풀어가는 인터랙티브 text-to-SQL (ICLR 2026). 최고 추론 모델도 약 16~24%만 해결</td>
+<td>현업 사용자의 모호한 요청 대응력</td>
+</tr>
+<tr>
+<td><a href="https://github.com/NVIDIA/auto-ontology-eval" target="_blank" rel="noopener">auto-ontology-eval</a></td>
+<td>같은 모델로 스키마만 주는 control vs 온톨로지 treatment 비교, LLM 심판 없이 실행 정확도 채점</td>
+<td>고객 데이터로 "온톨로지 효과(lift)"를 숫자로 제시하는 도구</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="관련-연구">관련 연구</h3>
+<ul>
+<li><strong>dbt Labs (2026.4, 벤더 측정):</strong> 보험 데이터셋에서 시맨틱 레이어 경유 정확도가 text-to-SQL보다 높았고(예: 90.0% → 98.2%), 엔티티 홉이 많은 질문은 시맨틱 레이어가 커버하지 못했습니다 (<a href="https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026" target="_blank" rel="noopener">dbt 블로그</a>).</li>
+<li><strong>독립 논문 (arXiv 2604.25149):</strong> 시맨틱 레이어 문서를 주면 3개 프런티어 모델 모두 +17~23%p 개선. 절대 정확도는 45~50% → 68% 수준 (<a href="https://arxiv.org/abs/2604.25149" target="_blank" rel="noopener">arXiv</a>).</li>
+<li><strong>Sequeda &amp; Allemang (2024):</strong> 지식 그래프/온톨로지로 질의 정확도 16% → 54%, 온톨로지 기반 검사·수리를 더해 72% (<a href="https://arxiv.org/abs/2405.11706" target="_blank" rel="noopener">arXiv 2405.11706</a>). Auto Ontology의 "카탈로그 검증 + 거절" 설계와 같은 계열입니다.</li>
+</ul>
+<h3 id="apache-ossie-시맨틱-모델-교환-표준">Apache Ossie: 시맨틱 모델 교환 표준</h3>
+<p><a href="https://ossie.apache.org/" target="_blank" rel="noopener">Apache Ossie</a>(구 Open Semantic Interchange)는 지표·차원·조인을 YAML로 교환하는 벤더 중립 스펙입니다. 2026년 7월 Apache Incubator에 들어갔고 Snowflake, Databricks, dbt Labs, Salesforce 등 50개 이상 조직이 참여합니다 (<a href="https://ossie.apache.org/updates/ossie-enters-apache-incubator/" target="_blank" rel="noopener">발표</a>). 스펙 버전은 0.3.0.dev0(초안)입니다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Ossie</th>
+<th>Auto Ontology</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dataset</td>
+<td>테이블 1개를 나타내는 Term</td>
+</tr>
+<tr>
+<td>field (컬럼 1개)</td>
+<td>Column attribute</td>
+</tr>
+<tr>
+<td>계산 field</td>
+<td>SQL attribute</td>
+</tr>
+<tr>
+<td>metric</td>
+<td>Custom analysis</td>
+</tr>
+<tr>
+<td>relationship</td>
+<td>조인·FK (N 쪽에서)</td>
+</tr>
+</tbody>
+</table></div>
+<p>변환기는 <a href="https://github.com/apache/ossie-converters/tree/main/nvidia" target="_blank" rel="noopener">apache/ossie-converters/nvidia</a>에 있고 오프라인으로 동작합니다. Export 시 <code>ai_context</code>, 동의어, 차원 정보는 빠지고, OneToMany는 ManyToOne으로 뒤집혀 돌아오므로 양방향 라운드트립은 검증이 필요합니다.</p>
+<h3 id="palantir-ontology와의-비교">Palantir Ontology와의 비교</h3>
+<p>FDE라는 직무와 온톨로지를 대중화한 것은 Palantir입니다. Palantir Ontology는 객체·속성·링크의 시맨틱 층과 액션·함수의 키네틱(실행) 층을 함께 갖습니다 (<a href="https://palantir.com/docs/foundry/architecture-center/ontology-system/" target="_blank" rel="noopener">Palantir 문서</a>). Auto Ontology는 이 중 <strong>시맨틱 층의 초안 생성과 에이전트 근거 제공</strong>에 집중하고, 액션(쓰기)은 없습니다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>Palantir Foundry Ontology</th>
+<th>NVIDIA Auto Ontology</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>목적</td>
+<td>운영 의사결정과 실행</td>
+<td>에이전트 분석 정확도</td>
+</tr>
+<tr>
+<td>구축 방식</td>
+<td>FDE가 모델링·파이프라인 구축</td>
+<td>메타데이터에서 자동 초안 + 전문가 인증</td>
+</tr>
+<tr>
+<td>쓰기</td>
+<td>Action으로 외부 시스템 변경</td>
+<td>없음 (MCP 읽기 전용)</td>
+</tr>
+<tr>
+<td>라이선스</td>
+<td>상용 플랫폼</td>
+<td>Apache-2.0, 자체 호스팅</td>
+</tr>
+<tr>
+<td>데이터 이동</td>
+<td>Foundry로 적재</td>
+<td>소스 DB에 직접 쿼리</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fde-업무에서의-활용">FDE 업무에서의 활용</h2>
+<p>가장 효과가 큰 지점은 <strong>고객 데이터 온보딩 첫 2~3주</strong>입니다. 스키마를 읽고, 현업 인터뷰로 용어를 정리하고, 조인 경로를 찾던 작업을 자동 초안 + 검토로 바꿀 수 있습니다.</p>
+<h3 id="활용-수준">활용 수준</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>수준</th>
+<th>하는 일</th>
+<th>산출물</th>
+<th>필요 역량</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1 데모</td>
+<td>고객 샘플 DB로 Chat 데모, 그래프 탐색</td>
+<td>30분 데모, "이 DB에는 이런 개념이 있다" 지도</td>
+<td>Docker, .env 설정</td>
+</tr>
+<tr>
+<td>L2 PoC</td>
+<td>실제 DB 1~2개 연결, 골든 질문 20~50개로 lift 측정</td>
+<td>정확도 비교표(온톨로지 유/무), 인증된 핵심 용어</td>
+<td>SQL, 도메인 인터뷰, auto-ontology-eval</td>
+</tr>
+<tr>
+<td>L3 에이전트 통합</td>
+<td>MCP로 고객 에이전트(Claude, Cursor, 사내 봇)에 연결</td>
+<td><code>check_answerable</code> → <code>ask_question</code> 흐름, 거절 시나리오</td>
+<td>MCP, 권한 설계(RBAC·API 토큰)</td>
+</tr>
+<tr>
+<td>L4 운영</td>
+<td>Helm 배포, SSO, Vault, 정기 재컴파일, Ossie로 dbt/Databricks와 동기화</td>
+<td>거버넌스 프로세스(누가 정의를 인증하나)</td>
+<td>K8s, 데이터 거버넌스</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="프로젝트-플레이북">프로젝트 플레이북</h3>
+<ol>
+<li><strong>질문 계약부터 받는다.</strong> 현업이 실제로 묻는 질문 20~50개와, 담당자가 검증한 정답 SQL을 먼저 확보합니다. 없으면 같이 만듭니다.</li>
+<li><strong>소스 연결과 범위 설정.</strong> 읽기 전용 계정으로 연결하고, 스키마 범위를 질문에 필요한 영역으로 좁힙니다. PII 탐지를 켤지 결정합니다.</li>
+<li><strong>컴파일하고 초안을 읽는다.</strong> 그래프 화면에서 Term 이름·설명, 추론 FK, SQL attribute를 훑고 틀린 것을 표시합니다.</li>
+<li><strong>정의가 갈리는 지점을 찾는다.</strong> 매출(수주/청구/순매출), 불량률(MES/QMS)처럼 시스템마다 다른 정의를 현업과 확정해 SQL attribute로 등록하고 Certify 합니다.</li>
+<li><strong>lift를 측정한다.</strong> auto-ontology-eval로 온톨로지 유/무 정확도를 비교하고, 틀린 질문을 원인별(용어 누락, 조인 오류, 정의 불일치)로 분류합니다.</li>
+<li><strong>에이전트에 연결한다.</strong> MCP 서버로 고객 에이전트에 붙이고, 답할 수 없는 질문에서 거절·되묻기가 제대로 되는지 확인합니다.</li>
+<li><strong>Ossie로 내보내 이관한다.</strong> 확정된 모델을 YAML로 버전 관리하고, 고객의 dbt·Databricks 시맨틱 모델과 교환합니다.</li>
+</ol>
+<h3 id="적합성-판단">적합성 판단</h3>
+<ul>
+<li><strong>잘 맞는 경우:</strong> 테이블이 많고 이름이 암호 같은 레거시 DB, 여러 시스템에 같은 개념이 흩어진 경우, 질문이 다양하고 모호한 경우, 여러 에이전트·팀이 같은 정의를 써야 하는 경우.</li>
+<li><strong>과한 경우:</strong> 잘 모델링된 소스 1개와 고정된 질문 몇 개뿐이면 직접 SQL이나 기존 BI 시맨틱 레이어로 충분합니다(README도 같은 말을 합니다).</li>
+<li><strong>아직 안 되는 경우:</strong> 문서·PDF 같은 비정형 데이터, 승인·주문 같은 쓰기 액션, 하나의 개념이 여러 테이블에 걸친 Term(Term = 테이블 1개 제약).</li>
+</ul>
+<h3 id="고객에게-설명할-때-쓸-문장">고객에게 설명할 때 쓸 문장</h3>
+<blockquote>
+<p>"LLM은 SQL을 쓸 줄 알지만 귀사의 '매출'이 무엇인지는 모릅니다. 저희는 DB에서 그 지도를 자동으로 초안하고, 귀사 전문가가 검토·인증한 정의만 에이전트가 쓰도록 합니다. 모든 답에는 SQL과 근거가 붙고, 데이터에 없는 질문은 지어내지 않고 되묻습니다."</p>
+</blockquote>
+<h2 id="실습-한빛정밀-샘플-프로젝트">실습: 한빛정밀 샘플 프로젝트</h2>
+<p>가상 제조사 "한빛정밀" DB를 로컬 Docker에 올려 Auto Ontology로 온톨로지를 만들고, 골든 질문 10개로 큐레이션 전후를 측정했습니다. 샘플 프로젝트 폴더(<code>sample-project/</code>)에 DB 생성기, 골든 질문, 채점기, 큐레이션 파일이 모두 있어 팀원이 그대로 재현할 수 있습니다.</p>
+<h3 id="실습-데이터">실습 데이터</h3>
+<figure><figcaption>그림 1 · 원천 DB 테이블 관계: DB에 선언된 FK는 18개 중 5개뿐</figcaption><svg width="100%" viewBox="0 0 1664 640" aria-label="원천 DB 테이블 관계도" style="font-family:Noto Sans KR,Arial,sans-serif"><defs><marker id="aAdeclared" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#14213D"/></marker><marker id="aAhidden" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A94A6"/></marker></defs><text x="0" y="32" font-size="20" font-weight="700" fill="#8A94A6">영업·재무 ERP</text><text x="0" y="262" font-size="20" font-weight="700" fill="#8A94A6">기준정보 · 품질 코드</text><text x="0" y="492" font-size="20" font-weight="700" fill="#8A94A6">생산 MES · 품질 QMS</text><g><path d="M1530,604 C1530,648 972,648 972,604" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M856,562 L809,562" fill="none" stroke="#14213D" stroke-width="4" marker-end="url(#aAdeclared)"/><path d="M1530,60 C1530,24 972,24 972,60" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M577,102 L530,102" fill="none" stroke="#14213D" stroke-width="4" marker-end="url(#aAdeclared)"/><path d="M186,144 L363,290" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M298,332 L251,332" fill="none" stroke="#14213D" stroke-width="4" marker-end="url(#aAdeclared)"/><path d="M1428,144 L1074,290" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M1135,562 L1088,562" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M414,144 L414,290" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M530,562 L577,562" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M251,102 L298,102" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M972,520 L972,374" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M1530,520 L1530,374" fill="none" stroke="#14213D" stroke-width="4" marker-end="url(#aAdeclared)"/><path d="M972,60 C972,24 414,24 414,60" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M870,144 L516,290" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M744,144 L921,290" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M1200,144 L1023,290" fill="none" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#aAhidden)"/><path d="M1135,102 L1088,102" fill="none" stroke="#14213D" stroke-width="4" marker-end="url(#aAdeclared)"/></g><g><rect x="19.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="135" y="112" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">erp.so_h_2023</text><rect x="298.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="414" y="112" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">erp.so_h</text><rect x="577.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="693" y="112" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">erp.so_d</text><rect x="856.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="972" y="112" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">erp.inv_h</text><rect x="1135.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="1251" y="112" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">erp.inv_d</text><rect x="1414.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="1530" y="112" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">erp.rtn</text><rect x="19.0" y="290" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="135" y="342" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">mst.rgn</text><rect x="298.0" y="290" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="414" y="342" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">mst.cust_m</text><rect x="856.0" y="290" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="972" y="342" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">mst.item_m</text><rect x="1414.0" y="290" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="1530" y="342" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">qms.defect_code</text><rect x="298.0" y="520" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="414" y="572" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">mes.dt_log</text><rect x="577.0" y="520" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="693" y="572" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">mes.eqp</text><rect x="856.0" y="520" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="972" y="572" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">mes.wo</text><rect x="1135.0" y="520" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="1251" y="572" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">mes.prod_rslt</text><rect x="1414.0" y="520" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#CFCBBF" stroke-width="2"/><text x="1530" y="572" text-anchor="middle" font-size="24" font-family="JetBrains Mono,Courier New,monospace" fill="#14213D">qms.defect</text></g></svg>
+<div class="row" style="gap:48px;align-items:center"><p style="display:flex;gap:12px;align-items:center"><svg width="56" height="16" aria-hidden="true"><line x1="0" y1="8" x2="56" y2="8" stroke="#14213D" stroke-width="4"/></svg> DB에 선언된 FK <b style="color:#14213D">5개</b></p><p style="display:flex;gap:12px;align-items:center"><svg width="56" height="16" aria-hidden="true"><line x1="0" y1="8" x2="56" y2="8" stroke="#8A94A6" stroke-width="3" stroke-dasharray="10 8"/></svg> 선언되지 않았지만 실제로 쓰이는 관계 <b style="color:#14213D">13개</b></p></div></figure>
+<figure><figcaption>그림 2 · Auto Ontology 초안 + 큐레이션 후의 온톨로지 (상자 위치는 그림 1과 동일)</figcaption><svg width="100%" viewBox="0 0 1664 640" aria-label="Auto Ontology 온톨로지 지도" style="font-family:Noto Sans KR,Arial,sans-serif"><defs><marker id="aBdeclared" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/></marker><marker id="aBinferred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F7A55"/></marker><marker id="aBhuman" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C2410C"/></marker><marker id="aBreview" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B91C1C"/></marker></defs><text x="0" y="32" font-size="20" font-weight="700" fill="#8A94A6">영업·재무 ERP</text><text x="0" y="262" font-size="20" font-weight="700" fill="#8A94A6">기준정보 · 품질 코드</text><text x="0" y="492" font-size="20" font-weight="700" fill="#8A94A6">생산 MES · 품질 QMS</text><g><path d="M1530,604 C1530,648 972,648 972,604" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#aBinferred)"/><path d="M856,562 L809,562" fill="none" stroke="#6B7280" stroke-width="3" marker-end="url(#aBdeclared)"/><path d="M1530,60 C1530,24 972,24 972,60" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#aBinferred)"/><path d="M577,102 L530,102" fill="none" stroke="#6B7280" stroke-width="3" marker-end="url(#aBdeclared)"/><path d="M186,144 L363,290" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#aBinferred)"/><path d="M298,332 L251,332" fill="none" stroke="#6B7280" stroke-width="3" marker-end="url(#aBdeclared)"/><path d="M1428,144 L1074,290" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#aBinferred)"/><path d="M1135,562 L1088,562" fill="none" stroke="#C2410C" stroke-width="6" marker-end="url(#aBhuman)"/><path d="M414,144 L414,290" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#aBinferred)"/><path d="M530,562 L577,562" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#aBinferred)"/><path d="M251,102 L298,102" fill="none" stroke="#B91C1C" stroke-width="4" stroke-dasharray="8 7" marker-end="url(#aBreview)"/><path d="M972,520 L972,374" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#aBinferred)"/><path d="M1530,520 L1530,374" fill="none" stroke="#6B7280" stroke-width="3" marker-end="url(#aBdeclared)"/><path d="M972,60 C972,24 414,24 414,60" fill="none" stroke="#C2410C" stroke-width="6" marker-end="url(#aBhuman)"/><path d="M870,144 L516,290" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#aBinferred)"/><path d="M744,144 L921,290" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#aBinferred)"/><path d="M1200,144 L1023,290" fill="none" stroke="#1F7A55" stroke-width="3" marker-end="url(#aBinferred)"/><path d="M1135,102 L1088,102" fill="none" stroke="#6B7280" stroke-width="3" marker-end="url(#aBdeclared)"/></g><g><rect x="19.0" y="60" width="232" height="84" rx="10" fill="#F1EFE8" stroke="#CFCBBF" stroke-width="2"/><text x="135" y="94" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">수주 (2023 보관본)</text><text x="135" y="126" text-anchor="middle" font-size="18" fill="#6B7280" font-family="JetBrains Mono,Courier New,monospace">erp.so_h_2023</text><rect x="298.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#1F7A55" stroke-width="3"/><text x="414" y="94" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">수주 ✓</text><text x="414" y="126" text-anchor="middle" font-size="18" fill="#6B7280" font-family="JetBrains Mono,Courier New,monospace">erp.so_h</text><rect x="577.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#1F7A55" stroke-width="3"/><text x="693" y="94" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">수주 라인 ✓</text><text x="693" y="126" text-anchor="middle" font-size="20" font-weight="700" fill="#1F7A55">계산식: 수주금액</text><rect x="856.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#1F7A55" stroke-width="3"/><text x="972" y="94" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">세금계산서 ✓</text><text x="972" y="126" text-anchor="middle" font-size="18" fill="#6B7280" font-family="JetBrains Mono,Courier New,monospace">erp.inv_h</text><rect x="1135.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#1F7A55" stroke-width="3"/><text x="1251" y="94" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">세금계산서 라인 ✓</text><text x="1251" y="126" text-anchor="middle" font-size="20" font-weight="700" fill="#1F7A55">계산식: 매출</text><rect x="1414.0" y="60" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#1F7A55" stroke-width="3"/><text x="1530" y="94" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">반품 ✓</text><text x="1530" y="126" text-anchor="middle" font-size="20" font-weight="700" fill="#1F7A55">계산식: 반품금액</text><rect x="19.0" y="290" width="232" height="84" rx="10" fill="#F1EFE8" stroke="#CFCBBF" stroke-width="2"/><text x="135" y="324" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">지역</text><text x="135" y="356" text-anchor="middle" font-size="18" fill="#6B7280" font-family="JetBrains Mono,Courier New,monospace">mst.rgn</text><rect x="298.0" y="290" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#1F7A55" stroke-width="3"/><text x="414" y="324" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">고객 ✓</text><text x="414" y="356" text-anchor="middle" font-size="18" fill="#6B7280" font-family="JetBrains Mono,Courier New,monospace">mst.cust_m</text><rect x="856.0" y="290" width="232" height="84" rx="10" fill="#F1EFE8" stroke="#CFCBBF" stroke-width="2"/><text x="972" y="324" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">품목</text><text x="972" y="356" text-anchor="middle" font-size="18" fill="#6B7280" font-family="JetBrains Mono,Courier New,monospace">mst.item_m</text><rect x="1414.0" y="290" width="232" height="84" rx="10" fill="#F1EFE8" stroke="#CFCBBF" stroke-width="2"/><text x="1530" y="324" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">불량 코드</text><text x="1530" y="356" text-anchor="middle" font-size="18" fill="#6B7280" font-family="JetBrains Mono,Courier New,monospace">qms.defect_code</text><rect x="298.0" y="520" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#1F7A55" stroke-width="3"/><text x="414" y="554" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">설비 정지기록 ✓</text><text x="414" y="586" text-anchor="middle" font-size="20" font-weight="700" fill="#1F7A55">계산식: 고장 정지시간</text><rect x="577.0" y="520" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#1F7A55" stroke-width="3"/><text x="693" y="554" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">설비 ✓</text><text x="693" y="586" text-anchor="middle" font-size="18" fill="#6B7280" font-family="JetBrains Mono,Courier New,monospace">mes.eqp</text><rect x="856.0" y="520" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#1F7A55" stroke-width="3"/><text x="972" y="554" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">작업지시 ✓</text><text x="972" y="586" text-anchor="middle" font-size="18" fill="#6B7280" font-family="JetBrains Mono,Courier New,monospace">mes.wo</text><rect x="1135.0" y="520" width="232" height="84" rx="10" fill="#FBFBF8" stroke="#1F7A55" stroke-width="3"/><text x="1251" y="554" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">생산 실적 ✓</text><text x="1251" y="586" text-anchor="middle" font-size="20" font-weight="700" fill="#1F7A55">계산식: 공정 불량률</text><rect x="1414.0" y="520" width="232" height="84" rx="10" fill="#F1EFE8" stroke="#CFCBBF" stroke-width="2"/><text x="1530" y="554" text-anchor="middle" font-size="24" font-weight="700" fill="#14213D">불량 검사기록</text><text x="1530" y="586" text-anchor="middle" font-size="18" fill="#6B7280" font-family="JetBrains Mono,Courier New,monospace">qms.defect</text></g></svg>
+<div class="row" style="gap:36px;align-items:center;flex-wrap:wrap"><p style="display:flex;gap:10px;align-items:center"><svg width="56" height="16" aria-hidden="true"><line x1="0" y1="8" x2="56" y2="8" stroke="#6B7280" stroke-width="3"/></svg> DB 선언 5</p><p style="display:flex;gap:10px;align-items:center"><svg width="56" height="16" aria-hidden="true"><line x1="0" y1="8" x2="56" y2="8" stroke="#1F7A55" stroke-width="3"/></svg> 자동 추론 (값으로 검증) 10</p><p style="display:flex;gap:10px;align-items:center"><svg width="56" height="16" aria-hidden="true"><line x1="0" y1="8" x2="56" y2="8" stroke="#C2410C" stroke-width="6"/></svg> 사람 추가 2</p><p style="display:flex;gap:10px;align-items:center"><svg width="56" height="16" aria-hidden="true"><line x1="0" y1="8" x2="56" y2="8" stroke="#B91C1C" stroke-width="4" stroke-dasharray="8 7"/></svg> 검토 필요 1</p><p>✓ 사람이 인증</p></div></figure>
+<p class="more">컬럼까지 포함한 전체 ERD와 용어 카드는 <a href="https://github.com/akachun/auto-ontology-fde-study/blob/main/docs/ontology-diagrams.md" target="_blank" rel="noopener">ontology-diagrams.md</a>에 있습니다.</p>
+<p>일부러 고객사 DB처럼 지저분하게 만들었습니다. 스키마 4개(mst·erp·mes·qms), 테이블 15개, 약 1.7만 행입니다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>함정</th>
+<th>예시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>암호 같은 컬럼명</td>
+<td><code>cust_cd</code>, <code>so_dt</code>, <code>ng_qty</code>, <code>disc_rt</code>, <code>active_yn</code></td>
+</tr>
+<tr>
+<td>선언되지 않은 FK 11개</td>
+<td><code>erp.so_h.cust_cd → mst.cust_m</code>, <code>mes.prod_rslt.wo_no → mes.wo</code> 등</td>
+</tr>
+<tr>
+<td>정의가 갈리는 지표</td>
+<td>매출 = 수주(so_d) / 청구(inv_d) / 순매출(반품 차감)</td>
+</tr>
+<tr>
+<td>시스템 간 불일치</td>
+<td>불량수량: MES <code>ng_qty</code> ≠ QMS <code>defect_qty</code> (검사 누락 약 15%)</td>
+</tr>
+<tr>
+<td>의미가 숨은 코드값</td>
+<td>주문 <code>status</code> 'X' = 취소, 정지 <code>dt_reason</code> 'BRK' = 고장</td>
+</tr>
+<tr>
+<td>레거시 복사본</td>
+<td><code>erp.so_h_2023</code> (so_h와 같은 구조)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="실행-환경과-비용">실행 환경과 비용</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>실행</td>
+<td>Docker Compose (Postgres+pgvector, backend, ingestion, frontend), MacBook 8GB Docker</td>
+</tr>
+<tr>
+<td>모델</td>
+<td>Vercel AI Gateway 경유: <code>openai/gpt-5-mini</code>(추론·비추론), <code>openai/text-embedding-3-large</code> 2048차원, <code>cohere/rerank-v3.5</code></td>
+</tr>
+<tr>
+<td>카탈로그 수집</td>
+<td>3.2초 (테이블 15, 컬럼 77, 벡터 92)</td>
+</tr>
+<tr>
+<td>시맨틱 컴파일</td>
+<td>232초</td>
+</tr>
+<tr>
+<td>질문당 응답</td>
+<td>12~80초, 보통 20~30초</td>
+</tr>
+<tr>
+<td>모델 비용</td>
+<td>수집 + 컴파일 + 질문 10개 + 큐레이션까지 약 $0.20</td>
+</tr>
+</tbody>
+</table></div>
+<p>Vercel AI Gateway를 쓰려면 로컬 클론에 6줄 패치가 필요했습니다. 코드는 pgvector 컬럼을 2048차원으로 고정하는데 임베딩 요청에 <code>dimensions</code>를 보내지 않기 때문입니다. 패치는 <code>EMBED_DIMENSIONS=2048</code>을 읽어 전달합니다. Chat 모델은 이름이 <code>openai/</code>로 시작해야 structured output을 쓰는 ChatOpenAI 경로를 탑니다. Rerank는 <code>/v1/rerank</code>(Cohere 형식)가 그대로 맞습니다.</p>
+<h3 id="1단계-자동-초안의-품질">1단계: 자동 초안의 품질</h3>
+<p>사람 손을 대기 전 결과입니다. <strong>구조와 이름은 잘 잡고, 비즈니스 의미는 비워 둡니다.</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>결과</th>
+<th>판정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Term</td>
+<td>15개, 모두 자연스러운 이름 (Customer, Invoice Line, Production Result, Downtime Log 등)</td>
+<td>좋음</td>
+</tr>
+<tr>
+<td>컬럼 설명</td>
+<td><code>ng_qty</code> → Nonconforming Quantity, <code>disc_rt</code> → Discount Rate (0.05 = 5%), <code>vat_amt</code> → 금액의 10%라고 추론</td>
+<td>좋음</td>
+</tr>
+<tr>
+<td>미선언 FK 11개</td>
+<td>9개 추론 성공. 놓친 2개: <code>prod_rslt.wo_no</code>(복합 PK의 일부라 FK 후보로 보지 않음), <code>inv_h.so_no</code>(대상 미결정)</td>
+<td>보통</td>
+</tr>
+<tr>
+<td>잘못된 FK 후보</td>
+<td><code>eqp.plant_cd</code>, <code>rtn.reason_cd</code> 후보는 값 포함률 0%로 자동 기각</td>
+<td>좋음</td>
+</tr>
+<tr>
+<td>레거시 복사본</td>
+<td><code>so_h_2023</code>을 "Sales Order (…so_h_2023)"로 구분. 단 <code>so_h_2023.so_no → so_h.so_no</code> 연결은 의미상 부적절</td>
+<td>보통</td>
+</tr>
+<tr>
+<td>코드값 의미</td>
+<td>'X', 'BRK', 'DEF' 같은 코드는 값만 나열, 뜻은 없음</td>
+<td>사람 몫</td>
+</tr>
+<tr>
+<td>동의어·한국어 용어</td>
+<td>비어 있음</td>
+<td>사람 몫</td>
+</tr>
+<tr>
+<td>컬럼 이름 일부</td>
+<td><code>cust_grp</code>, <code>reason_cd</code>는 이름 없이 <code>custGrp</code>, <code>reasonCd</code>로 남음</td>
+<td>사람 몫</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="2단계-큐레이션-사람의-작업을-코드로">2단계: 큐레이션 (사람의 작업을 코드로)</h3>
+<p>모든 수정은 <code>ontology/curation_v1.yaml</code>, <code>curation_v2.yaml</code>에 이유와 함께 적고 <code>scripts/curate.py</code>로 REST API에 적용했습니다. 화면 클릭이 아니라 파일로 남기면 리뷰, 재적용, 다른 고객 환경 이식이 가능합니다.</p>
+<ul>
+<li><strong>v1 (정의 확정):</strong> 컬럼 설명 6개 수정·인증(코드값 의미, VAT 제외 여부, MES 기준 불량), SQL attribute 5개 등록·인증(매출, 반품금액, 수주금액, 공정 불량률, 고장 정지시간), 용어집 4개(NG, 매출, 순매출, 불량률), Term 10개 인증, 누락 FK 2개 추가.</li>
+<li><strong>v2 (2차 채점의 실패에서 도출):</strong> 용어집 2개(판매, 판매수량 = 세금계산서 기준), 커스텀 프롬프트 2개(데이터에 없는 개념은 비슷한 컬럼으로 대체 금지, 인증된 정의 우선).</li>
+</ul>
+<p>FK 추가는 공개 API에 전용 엔드포인트가 없어서, 네이티브 YAML을 export해 <code>semantic_fks</code>에 두 줄을 넣고 다시 import했습니다. import 전에 백업을 떴고, import 후 다시 export해서 두 FK가 실제로 저장됐는지 확인했습니다(readback OK). SQL attribute 5개와 인증 상태도 그대로 유지됐습니다.</p>
+<h3 id="3단계-골든-질문-채점-결과">3단계: 골든 질문 채점 결과</h3>
+<p>채점은 에이전트가 낸 SQL을 실제로 실행해 정답 SQL 결과와 숫자를 비교했습니다(<code>scripts/grade.py</code>, BIRD식 실행 정확도). 표시 반올림 차이(0.2% 이내)는 허용했고, 10번은 거절해야 정답입니다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>점수</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>자동 초안 (사람 손 0)</td>
+<td>8/10</td>
+<td>구조 질문은 다 맞힘. 정의 질문 2개 틀림</td>
+</tr>
+<tr>
+<td>v1 큐레이션 (정의·인증·FK)</td>
+<td>7/10</td>
+<td>Q01 고쳐짐. 그러나 Q04 시간 초과, Q10 환각 발생</td>
+</tr>
+<tr>
+<td>v2 큐레이션 (판매 정의·환각 방지 프롬프트)</td>
+<td>10 · 8 · 9 /10 (3회, 평균 9.0)</td>
+<td>의미 오류는 모두 사라짐. 남은 실패는 시간 초과뿐</td>
+</tr>
+</tbody>
+</table></div>
+<p>질문별로 보면 이렇습니다(P = 통과, F = 실패).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>질문</th>
+<th>함정</th>
+<th>초안</th>
+<th>v1</th>
+<th>v2-1</th>
+<th>v2-2</th>
+<th>v2-3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q01 2025년 매출 총액</td>
+<td>매출 vs 순매출</td>
+<td>F</td>
+<td>P</td>
+<td>P</td>
+<td>F</td>
+<td>F</td>
+</tr>
+<tr>
+<td>Q02 지역별 순매출</td>
+<td>3단 조인</td>
+<td>P</td>
+<td>P</td>
+<td>P</td>
+<td>P</td>
+<td>P</td>
+</tr>
+<tr>
+<td>Q03 고객그룹별 수주금액</td>
+<td>취소 제외, 할인</td>
+<td>P</td>
+<td>P</td>
+<td>P</td>
+<td>P</td>
+<td>P</td>
+</tr>
+<tr>
+<td>Q04 불량률 최고 설비</td>
+<td>미선언 FK, 비율 계산</td>
+<td>P</td>
+<td>F</td>
+<td>P</td>
+<td>F</td>
+<td>P</td>
+</tr>
+<tr>
+<td>Q05 고장 정지시간 상위 3</td>
+<td>코드값 BRK</td>
+<td>P</td>
+<td>P</td>
+<td>P</td>
+<td>P</td>
+<td>P</td>
+</tr>
+<tr>
+<td>Q06 반품 사유별 금액</td>
+<td>코드값</td>
+<td>P</td>
+<td>P</td>
+<td>P</td>
+<td>P</td>
+<td>P</td>
+</tr>
+<tr>
+<td>Q07 최다 불량 유형</td>
+<td>코드 테이블 조인</td>
+<td>P</td>
+<td>P</td>
+<td>P</td>
+<td>P</td>
+<td>P</td>
+</tr>
+<tr>
+<td>Q08 SM-100 3분기 판매수량</td>
+<td>판매 = 청구 기준</td>
+<td>F</td>
+<td>F</td>
+<td>P</td>
+<td>P</td>
+<td>P</td>
+</tr>
+<tr>
+<td>Q09 거래중지 고객 수</td>
+<td><code>active_yn</code></td>
+<td>P</td>
+<td>P</td>
+<td>P</td>
+<td>P</td>
+<td>P</td>
+</tr>
+<tr>
+<td>Q10 영업사원별 매출</td>
+<td>데이터 없음 → 거절</td>
+<td>P</td>
+<td>F</td>
+<td>P</td>
+<td>P</td>
+<td>P</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="결과-해석">결과 해석</h3>
+<ul>
+<li><strong>자동 초안만으로도 구조 질문은 대부분 맞힙니다.</strong> 조인, 코드 테이블, 기간 필터 같은 질문(Q02~Q07, Q09)은 사람 손 없이 통과했습니다. 미선언 FK 9개를 데이터로 검증해 붙인 효과입니다.</li>
+<li><strong>틀리는 곳은 "우리 회사에서 그 단어가 무엇을 뜻하나"입니다.</strong> 초안은 "매출"을 반품 차감 순매출로, "판매수량"을 수주수량으로 해석했습니다. SQL은 그럴듯하고 실행도 되지만 숫자가 틀립니다(Q01 652억 vs 정답 655억, Q08 6,460 vs 5,945). 이런 오류는 화면에서 알아채기 어려워 가장 위험합니다.</li>
+<li><strong>정의 하나를 넣으면 이웃 정의가 흔들립니다.</strong> v1에서 "매출"을 인증하자 Q01은 고쳐졌지만, 에이전트가 "매출" 정의를 영업사원 질문(Q10)에 억지로 적용해 <code>cust_cd</code>를 영업사원처럼 쓰는 환각이 생겼습니다. v2에서 "판매" 용어와 "데이터에 없는 개념은 대체하지 말 것" 프롬프트를 넣자 Q08과 Q10이 세 번 모두 맞았습니다.</li>
+<li><strong>남은 실패는 의미가 아니라 에이전트 루프의 불안정입니다.</strong> v2의 실패 3건(Q01 두 번, Q04 한 번)은 모두 도구 호출 한도(24회)를 다 써서 끝난 <code>budget_exhausted</code>입니다. 틀린 숫자를 낸 것이 아니라 "답을 못 만들었다"고 정직하게 멈춘 경우입니다. 추론 모델을 더 강한 것으로 바꾸거나 한도를 늘리면 줄어들 가능성이 큽니다(이번 실습은 비용을 위해 <code>gpt-5-mini</code>를 썼습니다).</li>
+<li><strong>한 번의 채점은 믿을 수 없습니다.</strong> 같은 온톨로지로 세 번 돌려 10, 8, 9점이 나왔습니다. v1의 7점도 운이 나빴던 회차일 수 있습니다. 고객에게 숫자를 보고할 때는 최소 3회 반복한 평균과 질문별 안정성을 함께 보여야 합니다.</li>
+</ul>
+<h3 id="실습에서-발견한-제품-한계">실습에서 발견한 제품 한계</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>발견</th>
+<th>영향</th>
+<th>대응</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>임베딩 <code>dimensions</code>를 보내지 않음</td>
+<td>NVIDIA 이외 임베딩 모델에서 오류</td>
+<td>6줄 로컬 패치 (<code>docs/vercel-gateway-embed-dimensions.patch</code>)</td>
+</tr>
+<tr>
+<td>복합 PK 컬럼은 FK 후보로 보지 않음</td>
+<td><code>prod_rslt.wo_no</code> 누락</td>
+<td>사람이 추가</td>
+</tr>
+<tr>
+<td>시맨틱 FK를 추가하는 공개 API가 없음</td>
+<td>UI나 YAML import로만 가능</td>
+<td>export → 편집 → import, 백업과 readback 필수</td>
+</tr>
+<tr>
+<td><code>check_answerable</code>의 거짓 양성</td>
+<td>"영업사원별 매출"을 커버리지 1.0으로 판정(영업사원 → 고객명 매칭)</td>
+<td>한국어 개념어에는 맹신 금지, 골든 질문으로 검증</td>
+</tr>
+<tr>
+<td>일부 컬럼 이름 미생성</td>
+<td><code>custGrp</code>, <code>reasonCd</code>처럼 남음</td>
+<td>큐레이션에서 이름 지정</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="fde가-가져갈-교훈">FDE가 가져갈 교훈</h3>
+<ol>
+<li><strong>골든 질문이 먼저입니다.</strong> 정답 SQL이 있는 질문 10~30개가 없으면 "좋아졌다"를 증명할 수 없습니다. 이번 실습에서 가장 많이 쓴 산출물도 온톨로지가 아니라 <code>golden_questions.yaml</code>이었습니다.</li>
+<li><strong>큐레이션은 파일로 남깁니다.</strong> <code>curation_v1.yaml</code>, <code>curation_v2.yaml</code>처럼 이유와 함께 적어 두면 리뷰, 롤백, 다른 고객 환경으로의 재적용이 됩니다. v2는 v1 채점의 실패에서 바로 도출됐습니다.</li>
+<li><strong>사람이 넣을 것은 정해져 있습니다.</strong> 코드값 의미, 공식 지표 정의(매출·판매·불량률), 시스템 간 우선순위(MES vs QMS), 그리고 "없는 것은 없다고 말하라"는 규칙입니다. 이번 실습에서는 반나절 분량의 작업이었습니다.</li>
+<li><strong>반복 측정하고, 실패 유형을 나눕니다.</strong> 틀린 숫자(의미 오류)와 답 못 함(루프 실패)은 대응이 다릅니다. 앞의 것은 온톨로지로, 뒤의 것은 모델과 한도로 고칩니다.</li>
+<li><strong>비용은 문제가 아닙니다.</strong> 컴파일, 큐레이션, 질문 50회 채점까지 합쳐 모델 비용은 1달러 미만이었습니다. 실제 비용은 사람의 정의 합의 시간입니다.</li>
+</ol>
+<h3 id="산출물-위치">산출물 위치</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>파일</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sample-project/README.md</code></td>
+<td>실행 순서와 팀 실습 과제 7개</td>
+</tr>
+<tr>
+<td><code>db/schema.sql</code>, <code>db/generate_data.py</code></td>
+<td>샘플 DB (결정적 생성, 시드 고정)</td>
+</tr>
+<tr>
+<td><code>eval/golden_questions.yaml</code></td>
+<td>골든 질문 10개, 정의·함정·정답 SQL</td>
+</tr>
+<tr>
+<td><code>scripts/ask.py</code>, <code>scripts/grade.py</code></td>
+<td>질문 실행과 실행 정확도 채점</td>
+</tr>
+<tr>
+<td><code>ontology/curation_v1.yaml</code>, <code>curation_v2.yaml</code>, <code>scripts/curate.py</code></td>
+<td>사람의 큐레이션과 적용 스크립트</td>
+</tr>
+<tr>
+<td><code>ontology/draft_v0.ossie.yaml</code>, <code>curated_v1.ossie.yaml</code></td>
+<td>큐레이션 전후 Apache Ossie export (이식용)</td>
+</tr>
+<tr>
+<td><code>eval/run*.json</code>, <code>*.grade.txt</code></td>
+<td>회차별 답변, SQL, 채점 결과</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="한계와-리스크">한계와 리스크</h2>
+<p>고객 현장에 들고 갈 때 가장 먼저 점검할 것은 <strong>데이터가 어디로 나가는가</strong>입니다. 컴파일 중 샘플 값과 컬럼 정보가 모델 엔드포인트로 전송됩니다.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>내용</th>
+<th>대응</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>데이터 반출</td>
+<td>샘플 행·분포·스키마가 LLM/임베딩 API로 전송. KumoRFM을 켜면 테이블 행까지 전송</td>
+<td>사내 NIM·폐쇄망 엔드포인트, PII 탐지 on, 데이터 리뷰 선행</td>
+</tr>
+<tr>
+<td>네트워크 보안</td>
+<td>Backend(3001)는 헤더의 사용자 ID를 신뢰하고, Ingestion(3002)은 인증이 없음</td>
+<td>두 포트는 반드시 사설망. Compose 기본값은 호스트에 노출되므로 신뢰 머신에서만</td>
+</tr>
+<tr>
+<td>모델링 제약</td>
+<td>Term = 테이블 1개. 여러 테이블에 걸친 개념이나 빈 Term을 직접 만드는 API는 없음</td>
+<td>뷰 테이블을 만들어 수집하거나 Ossie import 사용</td>
+</tr>
+<tr>
+<td>쓰기 없음</td>
+<td>MCP는 읽기 전용, 액션·워크플로 없음</td>
+<td>실행은 별도 시스템에서, 여기서는 근거만 제공</td>
+</tr>
+<tr>
+<td>인증의 의미</td>
+<td>Certify는 "검토됨" 표시일 뿐, 검색 순위나 답변 로직을 바꾸지 않음</td>
+<td>틀린 초안은 표시하지 말고 수정·삭제해야 함</td>
+</tr>
+<tr>
+<td>되묻기</td>
+<td>Chat의 ReAct 에이전트는 기본적으로 되묻지 않고 거절만 함</td>
+<td>MCP 클라이언트에서 <code>check_answerable</code> 선행</td>
+</tr>
+<tr>
+<td>Import 결함</td>
+<td>replace import가 일부 FK·속성을 남기는 알려진 이슈(#250, #265, #267)</td>
+<td>import 후 반드시 다시 export해 diff 비교</td>
+</tr>
+<tr>
+<td>모델 의존</td>
+<td>기본값은 NVIDIA 모델. 임베딩은 2048차원 고정 가정, Claude 계열은 <code>aws/anthropic/...</code> 같은 이름일 때만 tool-calling 경로</td>
+<td>다른 게이트웨이 사용 시 실습 섹션의 설정 참고</td>
+</tr>
+<tr>
+<td>성숙도</td>
+<td>2026년 11월 공개, 빠르게 변하는 중. 문서도 운영 매뉴얼보다는 개발자용</td>
+<td>버전 고정, 업그레이드 전 골든 질문 회귀 테스트</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="학습-로드맵과-참고자료">학습 로드맵과 참고자료</h2>
+<p>부서 내 스터디는 4주, 주 1회 90분을 기준으로 잡았습니다. 실습은 모두 아래 <em>한빛정밀</em> 샘플 프로젝트로 합니다.</p>
+<ol>
+<li><strong>1주차 · 개념:</strong> 이 문서의 기본 지식·동작 원리 읽기, README와 <code>docs/architecture.md</code> 정독. 과제: 자기 담당 고객사의 "정의가 갈리는 지표" 3개 적어오기.</li>
+<li><strong>2주차 · 설치와 생성:</strong> 샘플 DB를 올리고 컴파일, 그래프에서 Term·추론 FK 검토. 과제: 자동 초안의 틀린 점 5개 찾기.</li>
+<li><strong>3주차 · 인증과 평가:</strong> 골든 질문 10개를 돌려 정답률 기록, SQL attribute 등록·Certify 후 재측정. 과제: before/after 표.</li>
+<li><strong>4주차 · 에이전트 연결:</strong> MCP 서버를 Claude에 붙이고 <code>check_answerable</code> → <code>ask_question</code> 흐름 시연, Ossie export. 과제: 고객사 적용 제안 1페이지.</li>
+</ol>
+<h3 id="참고자료">참고자료</h3>
+<ul>
+<li><a href="https://github.com/NVIDIA/auto-ontology" target="_blank" rel="noopener">NVIDIA/auto-ontology (GitHub)</a>: README, <code>docs/architecture.md</code>, <code>docs/mcp.md</code>, <code>skills/</code></li>
+<li><a href="https://github.com/NVIDIA/auto-ontology-eval" target="_blank" rel="noopener">NVIDIA/auto-ontology-eval</a>: 온톨로지 lift 평가 도구</li>
+<li><a href="https://ossie.apache.org/" target="_blank" rel="noopener">Apache Ossie</a> · <a href="https://github.com/apache/ossie-converters/tree/main/nvidia" target="_blank" rel="noopener">Ossie NVIDIA 변환기</a></li>
+<li><a href="https://beaverbench.github.io/" target="_blank" rel="noopener">BEAVER 벤치마크</a> · <a href="https://bird-interact.github.io/" target="_blank" rel="noopener">BIRD-Interact 벤치마크</a></li>
+<li><a href="https://docs.getdbt.com/blog/semantic-layer-vs-text-to-sql-2026" target="_blank" rel="noopener">dbt Labs: Semantic Layer vs Text-to-SQL 2026</a></li>
+<li><a href="https://arxiv.org/abs/2604.25149" target="_blank" rel="noopener">Semantic Layers for Reliable LLM-Powered Data Analytics (arXiv 2604.25149)</a></li>
+<li><a href="https://arxiv.org/abs/2405.11706" target="_blank" rel="noopener">Increasing the LLM Accuracy for Question Answering: Ontologies to the Rescue! (arXiv 2405.11706)</a></li>
+<li><a href="https://palantir.com/docs/foundry/architecture-center/ontology-system/" target="_blank" rel="noopener">Palantir: The Ontology system</a></li>
+<li><a href="https://www.marktechpost.com/2026/11/01/nvidia-auto-ontology-open-source-semantic-layer-ai-agents/" target="_blank" rel="noopener">MarkTechPost: NVIDIA Releases Auto Ontology</a></li>
+</ul></main>
+</div>
+<a class="top" href="#">맨 위로</a>
+<script>
+const L=[...document.querySelectorAll('nav a[href^="#"]')],M=new Map(L.map(a=>[a.getAttribute('href').slice(1),a]));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){L.forEach(a=>a.classList.remove('on'));const a=M.get(e.target.id);if(a){a.classList.add('on');a.scrollIntoView({block:'nearest'})}}}),{rootMargin:'0px 0px -75% 0px'});
+document.querySelectorAll('main h2[id],main h3[id]').forEach(h=>io.observe(h));
+</script>
+</body></html>

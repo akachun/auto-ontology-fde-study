@@ -4,6 +4,8 @@
 가상 제조사 DB로 온톨로지를 직접 만들고 채점해 본 기록입니다. NVIDIA와는 관계없는 개인 스터디 자료입니다.
 
 > **바로 보기:** https://akachun.github.io/auto-ontology-fde-study/ (슬라이드·가이드·다이어그램 모음)
+> - 스터디 가이드: https://akachun.github.io/auto-ontology-fde-study/study-guide.html
+> - 발표 슬라이드: https://akachun.github.io/auto-ontology-fde-study/slides.html
 
 ## 결론
 
@@ -16,7 +18,7 @@
 
 | 경로 | 내용 |
 |---|---|
-| [`docs/study-guide.md`](docs/study-guide.md) | 스터디 가이드: 온톨로지 기초, Auto Ontology 구조와 동작, 외부 리서치, FDE 활용 수준, 실습 결과, 한계와 리스크, 4주 로드맵 |
+| [`docs/study-guide.md`](docs/study-guide.md) · [HTML](https://akachun.github.io/auto-ontology-fde-study/study-guide.html) | 스터디 가이드: 온톨로지 기초, Auto Ontology 구조와 동작, 외부 리서치, FDE 활용 수준, 실습 결과, 한계와 리스크, 4주 로드맵 |
 | [`docs/ontology-diagrams.md`](docs/ontology-diagrams.md) | 다이어그램: 원천 DB ERD(선언 FK vs 숨은 관계), 생성된 온톨로지 지도, 용어 카드 |
 | [`docs/slides.html`](https://akachun.github.io/auto-ontology-fde-study/slides.html) | 발표 슬라이드 14장 (HTML, 브라우저에서 바로 보기) |
 | [`docs/fde-study-slides.pdf`](docs/fde-study-slides.pdf) | 같은 슬라이드의 PDF (인쇄·배포용) |
@@ -32,3 +34,5 @@ Docker Desktop, [`uv`](https://docs.astral.sh/uv/), 모델 API 키(NVIDIA `nvapi
 - 샘플 데이터의 회사·고객·설비 이름은 모두 가상입니다.
 - Auto Ontology는 컴파일 중 샘플 행과 스키마를 모델 엔드포인트로 보냅니다. 실제 고객 데이터에 쓰기 전에 데이터 반출 범위를 확인하세요.
 - `sample-project/docs/vercel-gateway-embed-dimensions.patch`는 Apache-2.0인 NVIDIA/auto-ontology 코드에 대한 로컬 수정입니다.
+
+가이드 HTML 다시 만들기: `uv run --no-project --with markdown python tools/build_guide_html.py` (docs/study-guide.md 수정 후)
