@@ -1,0 +1,6 @@
+.env
+.api_token
+**/backup_before_fks.yaml
+**/*.after_import.yaml
+__pycache__/
+.DS_Store

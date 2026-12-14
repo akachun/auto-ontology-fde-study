@@ -1,0 +1,103 @@
+# Curation v1 — the human (FDE + domain expert) edits on top of the auto draft.
+# Applied by scripts/curate.py through the public REST API. Each change says WHY.
+# Rule of thumb: fix meaning where the questions break, not everything at once.
+
+# 1) Column meanings the draft could not know (code values, VAT, which system is authoritative)
+column_updates:
+  - term: Sales Order
+    column: Sales Order Status
+    description: >-
+      수주 상태 코드. 'O'=미출하(open), 'S'=출하(shipped), 'C'=마감(closed), 'X'=취소(cancelled).
+      수주금액 집계 시 취소('X')는 제외한다. Order status: X means cancelled.
+    why: 코드값 의미는 데이터에 없음 — 영업관리팀 확인
+  - term: Invoice Line
+    column: Line Amount
+    description: >-
+      세금계산서 라인 공급가액(VAT 제외, KRW). 재무팀 공식 '매출'은 이 값의 합계다.
+      Supply amount excluding VAT; the official revenue measure.
+    why: 매출 정의 확정 (재무팀)
+  - term: Downtime Log
+    column: Downtime Reason Code
+    description: >-
+      설비 정지 사유 코드. 'PM'=계획정비, 'BRK'=고장(breakdown), 'CHG'=기종변경(changeover),
+      'MAT'=자재결품. '고장 정지'는 BRK만 해당한다.
+    why: 코드값 의미 (생산기술팀)
+  - term: Return Transaction
+    column: reasonCd
+    name: Return Reason Code
+    description: >-
+      반품 사유 코드. 'DEF'=제품 불량, 'WRG'=오배송, 'LAT'=납기 지연.
+    why: 코드값 의미 (CS팀)
+  - term: Customer
+    column: custGrp
+    name: Customer Group
+    description: >-
+      고객 그룹. 'OEM'=완성품 제조사, 'DST'=유통/대리점(distributor), 'GOV'=관공서·공공.
+    why: 자동 초안이 이름조차 붙이지 못함
+  - term: Production Result
+    column: Nonconforming Quantity
+    description: >-
+      MES 공정 불량 수량(NG). 공정 불량률의 공식 분자. QMS 검사 불량(defect_qty)보다 크다
+      (검사가 일부 불량을 놓치기 때문). Process NG quantity from MES.
+    why: MES vs QMS 정의 충돌 — 품질팀이 MES 기준으로 결정
+
+# 2) Reusable measures (SQL attributes) — one agreed formula per business word
+sql_attributes:
+  - term: Invoice Line
+    name: 매출 (Revenue)
+    description: >-
+      재무팀 공식 매출 = 세금계산서 공급가액(VAT 제외) 합계. 기간은 세금계산서일(inv_dt) 기준.
+      수주금액·VAT 포함 금액과 다르다. Official revenue: invoiced supply amount, VAT excluded.
+    expression: SELECT SUM(inv_d.amt) FROM erp.inv_d JOIN erp.inv_h ON inv_d.inv_no = inv_h.inv_no
+  - term: Return Transaction
+    name: 반품금액 (Return Amount)
+    description: 반품 공급가액(VAT 제외) 합계. 순매출 = 매출 - 반품금액. 기간은 반품일(rtn_dt) 기준.
+    expression: SELECT SUM(rtn.rtn_amt) FROM erp.rtn
+  - term: Sales Order Line
+    name: 수주금액 (Order Amount)
+    description: >-
+      수주금액 = 수량 x 단가 x (1 - 할인율), 취소 주문(status='X') 제외. 기간은 수주일(so_dt) 기준.
+      '매출'과 다르다.
+    expression: >-
+      SELECT SUM(so_d.qty * so_d.unit_prc * (1 - so_d.disc_rt)) FROM erp.so_d
+      JOIN erp.so_h ON so_d.so_no = so_h.so_no WHERE so_h.status <> 'X'
+  - term: Production Result
+    name: 공정 불량률 (Process Defect Rate)
+    description: >-
+      공정 불량률 = SUM(ng_qty) / SUM(good_qty + ng_qty), MES 실적 기준 (품질팀 공식).
+      비율의 평균이 아니라 합계의 비율로 계산한다.
+    expression: >-
+      SELECT SUM(prod_rslt.ng_qty)::numeric / NULLIF(SUM(prod_rslt.good_qty + prod_rslt.ng_qty), 0)
+      FROM mes.prod_rslt
+  - term: Downtime Log
+    name: 고장 정지시간 (Breakdown Hours)
+    description: 고장(dt_reason='BRK') 정지 시간 합계, 시간 단위. 계획정비·기종변경은 제외.
+    expression: >-
+      SELECT SUM(EXTRACT(EPOCH FROM (dt_log.dt_end - dt_log.dt_start))) / 3600
+      FROM mes.dt_log WHERE dt_log.dt_reason = 'BRK'
+
+# 3) Korean business words the agent should recognise
+acronyms:
+  - name: NG
+    description: No Good — 공정 불량 수량 (mes.prod_rslt.ng_qty)
+  - name: 매출
+    description: 세금계산서 공급가액(VAT 제외) 합계 = SQL attribute '매출 (Revenue)'. 수주금액이 아님
+  - name: 순매출
+    description: 매출 - 반품금액
+  - name: 불량률
+    description: 공정 불량률 = MES ng_qty / (good_qty + ng_qty). SQL attribute '공정 불량률 (Process Defect Rate)'
+
+# 4) Relationships the draft missed (applied by native model import, see curate.py --fks)
+semantic_fks:
+  - from: mes.prod_rslt.wo_no
+    to_term: Work Order
+    to_column: Work Order Number
+    why: 복합 PK의 일부라 LLM이 FK 후보로 보지 않음 — 불량률을 설비별로 보려면 필수
+  - from: erp.inv_h.so_no
+    to_term: Sales Order
+    to_column: Sales Order Number
+    why: 레거시 so_h_2023과 후보가 갈려 미연결 — 세금계산서 → 수주 추적에 필요
+
+# 5) Certify what was reviewed
+certify_terms: [Invoice Line, Invoice, Sales Order, Sales Order Line, Production Result, Downtime Log,
+                Return Transaction, Customer, Equipment, Work Order]

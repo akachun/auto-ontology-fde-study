@@ -1,0 +1,20 @@
+# Curation v2 — written AFTER run 2, from its failures. (v1 stays applied; this only adds.)
+# Run 2 lesson: defining "매출" fixed Q01, but "판매" was still read as orders (Q08), and the
+# agent substituted customer code for a non-existent "salesperson" (Q10, hallucination).
+
+acronyms:
+  - name: 판매수량
+    description: >-
+      판매(출고·청구) 수량 = 세금계산서 라인 수량 erp.inv_d.qty, 기간은 erp.inv_h.inv_dt 기준.
+      수주수량(erp.so_d.qty)이 아니다. '판매'는 '매출'과 같은 세금계산서 기준을 따른다.
+  - name: 판매
+    description: 세금계산서(erp.inv_h / erp.inv_d) 기준. 수주(erp.so_h / erp.so_d)는 '수주'라고 부른다.
+
+custom_prompts:
+  - >-
+    [데이터에 없는 개념] 질문의 핵심 개념(예: 영업사원, 담당자, 광고비, 마케팅 채널)에 해당하는
+    테이블·컬럼이 카탈로그에 없으면, 이름이 비슷하거나 다른 의미의 컬럼(예: 고객코드 cust_cd)으로
+    대체해 답하지 말 것. SQL을 제출하지 말고, 데이터에 없다고 설명한 뒤 대신 답할 수 있는 질문을 제안하라.
+  - >-
+    [업무 정의 우선] '매출', '판매', '불량률'처럼 인증된(certified) SQL attribute나 용어집 정의가 있는
+    단어는 그 정의를 그대로 따른다. 정의와 다른 기준(예: 수주 기준)을 쓰려면 질문에 명시된 경우에만 쓴다.

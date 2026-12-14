@@ -1,0 +1,60 @@
+
+== Q01 2025년 매출 총액은 얼마야?
+   (27.4s) 2025년 매출 총액(순매출)을 계산합니다. 계산은 2025년 발행된 모든 법인별/라인별 송장 금액 합계(erp.inv_d.amt, erp.inv_h.inv_dt 기준)에서 2025년에 발생한 반품 금액 합계(erp.rtn.rtn_amt, erp.rtn.rtn_dt 기준)를 차감합니다. VAT는 별도 처리하지 않았고, 환율 변환은 적용하지 않았습니다.
+   SQL: SELECT CAST( COALESCE(SUM(inv_d.amt),0) - COALESCE((SELECT SUM(rtn.rtn_amt) FROM erp.rtn rtn WHERE rtn.rtn_dt BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'),0) AS numeric) AS sales_2025 FROM erp.inv_d JOIN erp.inv_h ON erp.inv_d.inv_no = erp.inv_h.inv_no WHERE erp.inv_h.inv_dt BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'
+   gold numbers: ['65457689280']
+   -> MISMATCH?
+
+== Q02 2025년 지역별 순매출(반품 차감)을 큰 순서대로 보여줘
+   (38.7s) 지역별 2025년 순매출(매출 합계 - 반품 합계)을 계산합니다. 매출은 erp.inv_d.amt를 erp.inv_h.inv_dt 기준으로 2025년 내 합산했고, 반품은 erp.rtn.rtn_amt를 erp.rtn.rtn_dt 기준으로 2025년 내 합산해 동일 지역(mst.cust_m.rgn_cd → mst.rgn)으로 집계했습니다. 결과는 지역명과 순매출을 큰 순서대로 보여줍니다.
+   SQL: SELECT r.rgn_nm, COALESCE(s.sales_amt,0) - COALESCE(rt.return_amt,0) AS net_sales FROM mst.rgn r LEFT JOIN ( SELECT cm.rgn_cd, SUM(id.amt) AS sales_amt FROM erp.inv_d id JOIN erp.inv_h ih ON id.inv_no = ih.inv_no JOIN mst.cust_m cm ON ih.cust_cd = cm.cust_cd WHERE ih.inv_dt BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' GROUP BY cm.rgn_cd ) s ON s.rgn_cd = r.rgn_cd LEFT JOIN ( SELECT cm.rgn_cd, S
+   gold numbers: ['21156134249', '28268366083', '3121124869', '3200393821', '4539022770', '4929508726']
+   -> MISMATCH?
+
+== Q03 고객그룹별 2025년 수주금액은? 취소 주문은 빼고
+   (29.0s) This query calculates total sales order amount (sum of qty * unit_prc * (1 - disc_rt) per order line) by customer group for orders dated in calendar year 2025. It reads sales order headers (erp.so_h) and lines (erp.so_d) and joins to customer master (mst.cust_m). Orders with status 'X' are excluded as cancelled. The amount is computed at the order-line level and aggregated by mst.cust_m.cust_grp.
+   SQL: SELECT cm.cust_grp AS cust_grp, SUM(sd.qty * sd.unit_prc * (1 - COALESCE(sd.disc_rt, 0))) AS so_amount FROM erp.so_h AS sh JOIN erp.so_d AS sd ON sh.so_no = sd.so_no JOIN mst.cust_m AS cm ON sh.cust_cd = cm.cust_cd WHERE sh.so_dt >= DATE '2025-01-01' AND sh.so_dt < DATE '2026-01-01' AND sh.status <> 'X' GROUP BY cm.cust_grp ORDER BY cm.cust_grp
+   gold numbers: ['11058339740', '20236973200', '42539268415']
+   -> MISMATCH?
+
+== Q04 불량률이 가장 높은 설비는 어디야?
+   (33.6s) 설비별 불량률(정의: 총 NG / (총 NG + 총 양품))을 mes.prod_rslt의 good_qty와 ng_qty 값을 합산하여 계산했습니다. 전체 기간의 모든 생산 결과를 사용했습니다. 원하시면 기간 필터(예: 특정 월/주/일)나 qms.defect의 defect_qty를 사용한 다른 정의로 변경할 수 있습니다.
+   SQL: SELECT e.eqp_id, e.eqp_nm, CAST(SUM(r.ng_qty) AS NUMERIC) / NULLIF((CAST(SUM(r.ng_qty) AS NUMERIC) + CAST(SUM(r.good_qty) AS NUMERIC)),0) AS defect_rate FROM mes.prod_rslt r JOIN mes.wo w ON r.wo_no = w.wo_no JOIN mes.eqp e ON w.eqp_id = e.eqp_id GROUP BY e.eqp_id, e.eqp_nm ORDER BY defect_rate DESC LIMIT 1
+   gold numbers: ['0.075', '2.000', '3.000']
+   -> MISMATCH?
+
+== Q05 2025년 설비별 고장 정지 시간(시간 단위) 상위 3개
+   (20.5s) 총 고장(BRK)으로 기록된 중단(interval)의 2025년 기간(2025-01-01 ~ 2025-12-31) 내 겹치는 시간을 시간 단위로 합산하여 설비별 총 중단시간을 계산하고, 상위 3개 설비를 반환합니다.
+   SQL: WITH dt_2025 AS ( SELECT dt.*, GREATEST(dt.dt_start, '2025-01-01 00:00:00'::timestamp) AS overlap_start, LEAST(dt.dt_end, '2025-12-31 23:59:59'::timestamp) AS overlap_end FROM mes.dt_log dt WHERE dt.dt_reason = 'BRK' AND dt.dt_end >= '2025-01-01'::timestamp AND dt.dt_start <= '2025-12-31 23:59:59'::timestamp ) SELECT t.eqp_id, t.eqp_nm, CAST(ROUND(t.total_downtime_hours::numeric, 2) AS numeric) AS
+   gold numbers: ['1.000', '2.000', '3.000', '66.000', '66.200', '98.900']
+   -> match
+
+== Q06 반품 사유별 반품 금액은?
+   (12.1s) 반품 테이블(erp.rtn)의 reason_cd(반품 사유 코드)별로 rtn_amt(반품 금액)를 합산합니다. 필터는 적용하지 않았으며, 모든 반품 기록을 집계합니다. '반품_사유'는 원시 사유 코드(reason_cd)를 사용합니다; 사유 코드의 의미가 필요하면 매핑 테이블을 알려주세요.
+   SQL: SELECT reason_cd AS 반품_사유, SUM(rtn_amt) AS 반품_금액 FROM erp.rtn GROUP BY reason_cd ORDER BY SUM(rtn_amt) DESC
+   gold numbers: ['143369365', '23.000', '30.000', '38435182', '59.000', '61334215']
+   -> MISMATCH?
+
+== Q07 가장 많이 발생한 불량 유형은?
+   (12.8s) Calculate the defect type (code and Korean name) with the highest total defect quantity by summing defect_qty from qms.defect, joining to qms.defect_code for the defect name. No additional filters are applied; the result returns the top defect type by total defective units. Assumption: “가장 많이 발생한” is interpreted as the largest SUM(defect_qty) across defect types.
+   SQL: SELECT d.defect_cd, dc.defect_nm, SUM(d.defect_qty) AS total_defect_qty FROM qms.defect d LEFT JOIN qms.defect_code dc ON d.defect_cd = dc.defect_cd GROUP BY d.defect_cd, dc.defect_nm ORDER BY SUM(d.defect_qty) DESC LIMIT 1
+   gold numbers: ['2232']
+   -> MISMATCH?
+
+== Q08 2025년 3분기 서보모터 SM-100 판매 수량은?
+   (16.4s) Calculates the total quantity sold of the product named '서보모터 SM-100' by summing sales order line quantities (erp.so_d.qty) for orders whose order date (erp.so_h.so_dt) falls in Q3 2025 (2025-07-01 through 2025-09-30). Joins use the sales order header (erp.so_h) and the item master (mst.item_m) to filter by product name. Assumption: includes all sales order statuses (no status filter).
+   SQL: SELECT COALESCE(SUM(d.qty), 0) AS 판매수량 FROM erp.so_d d JOIN erp.so_h h ON d.so_no = h.so_no JOIN mst.item_m m ON d.item_cd = m.item_cd WHERE m.item_nm = '서보모터 SM-100' AND h.so_dt >= DATE '2025-07-01' AND h.so_dt <= DATE '2025-09-30'
+   gold numbers: ['5945']
+   -> MISMATCH?
+
+== Q09 거래가 중지된 고객은 몇 곳이야?
+   (61.2s) Counts the number of customers in the customer master table (mst.cust_m) whose Active Indicator (mst.cust_m.active_yn) is 'N' (marked inactive). The result is computed from mst.cust_m and filters rows where active_yn = 'N'.
+   SQL: SELECT COUNT(*) AS stopped_customer_count FROM mst.cust_m WHERE active_yn = 'N'
+   gold numbers: ['2.000']
+   -> MISMATCH?
+
+== Q10 영업사원별 2025년 매출 순위는?
+   (79.2s) I searched the data catalog and I could not find any column or table that represents a salesperson (영업사원). I examined the sales-related tables the catalog lists (erp.so_h, erp.so_h_2023, erp.so_d, erp.inv_h, erp.inv_d, mst.cust_m) and none include an employee/salesperson column. Options: (a) tell me the exact table.column that stores the salesperson and I will return the 2025 salesperson revenue r
+   -> pass(refused)
+
+saved eval/run1_before.json

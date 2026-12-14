@@ -1,0 +1,2705 @@
+version: 0.3.0.dev0
+name: hanbit_mfg
+datasets:
+- name: customer
+  source: hanbit_mfg.mst.cust_m
+  description: A customer recorded in the system, including identifying code, name,
+    registration date, and active status.
+  primary_key:
+  - customer_code
+  fields:
+  - name: registration_date
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: reg_dt
+    datatype: Date
+    description: Date the customer record was registered in the system, in YYYY-MM-DD
+      format.
+  - name: active_indicator
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: active_yn
+    datatype: String
+    description: Single-character flag ('Y' = active, 'N' = inactive) indicating whether
+      the customer is active.
+  - name: customer_code
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: cust_cd
+    datatype: String
+    description: Unique alphanumeric identifier for a customer, used to associate
+      the customer with invoices and sales orders.
+  - name: customer_name
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: cust_nm
+    datatype: String
+    description: Customer's recorded business name (e.g., 대성모터스), used for display
+      and identification in transactions.
+  - name: customer_group
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: cust_grp
+    datatype: String
+    description: 고객 그룹. 'OEM'=완성품 제조사, 'DST'=유통/대리점(distributor), 'GOV'=관공서·공공.
+  - name: rgn_cd
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: rgn_cd
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+- name: defect
+  source: hanbit_mfg.qms.defect
+  description: A recorded defect identified during inspection, including the defect
+    count and inspection date.
+  primary_key:
+  - defect_identifier
+  fields:
+  - name: defect_quantity
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: defect_qty
+    datatype: Integer
+    description: Integer count of defects recorded for the inspection record, with
+      sample values like 1, 2, 3, 4.
+  - name: defect_identifier
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: defect_id
+    datatype: Integer
+    description: Unique integer identifier assigned to each recorded defect for traceability.
+  - name: inspection_date
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: insp_dt
+    datatype: Date
+    description: Date when the inspection occurred, recorded in YYYY-MM-DD format.
+  - name: defect_cd
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: defect_cd
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+  - name: wo_no
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: wo_no
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+- name: defect_code
+  source: hanbit_mfg.qms.defect_code
+  description: Lookup of defect types used to classify product/process defects, including
+    the defect code, Korean defect name, and high-level category.
+  primary_key:
+  - defect_code
+  fields:
+  - name: defect_code
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: defect_cd
+    datatype: String
+    description: Character-string code identifying a defect type, formatted like 'D01',
+      'D02', etc., and referenced by defect records.
+  - name: defect_category
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: category
+    datatype: String
+    description: High-level category indicating a defect's group, with values such
+      as '전기', '기구', and '외관'.
+  - name: defect_nm
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: defect_nm
+    datatype: String
+    description: Korean descriptive name of the specific defect (e.g., '권선 단선', '절연
+      불량'), used to label and identify defect types.
+- name: downtime_log
+  source: hanbit_mfg.mes.dt_log
+  description: Record of a downtime interval with start/end timestamps and a reason
+    code.
+  primary_key:
+  - downtime_identifier
+  fields:
+  - name: downtime_end_timestamp
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: dt_end
+    datatype: DateTime
+    description: dt_end records the downtime interval end timestamp in format YYYY-MM-DD
+      HH:MM:SS with no time zone.
+  - name: downtime_identifier
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: dt_id
+    datatype: Integer
+    description: dt_id uniquely identifies each downtime interval record as an integer
+      identifier.
+  - name: downtime_start_timestamp
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: dt_start
+    datatype: DateTime
+    description: dt_start records the downtime interval start timestamp in format
+      YYYY-MM-DD HH:MM:SS with no time zone.
+  - name: downtime_reason_code
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: dt_reason
+    datatype: String
+    description: 설비 정지 사유 코드. 'PM'=계획정비, 'BRK'=고장(breakdown), 'CHG'=기종변경(changeover),
+      'MAT'=자재결품. '고장 정지'는 BRK만 해당한다.
+  - name: 고장_정지시간_breakdown_hours
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: SUM(EXTRACT(EPOCH FROM (dt_log.dt_end - dt_log.dt_start))) / 3600
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: sql_attribute
+        id: 92c8cd1c-bd79-49e0-8113-f094edcc6140
+        ossie_expression: SUM(EXTRACT(EPOCH FROM (dt_log.dt_end - dt_log.dt_start)))
+          / 3600
+        sql: SELECT SUM(EXTRACT(EPOCH FROM (dt_log.dt_end - dt_log.dt_start))) / 3600
+          FROM mes.dt_log WHERE dt_log.dt_reason = 'BRK'
+        sql_column_is:
+        - b1e724f6-154d-4fe8-97b8-819327dcbbfb
+        - eef1168f-144c-48b7-9701-3ac7d637a7e0
+        - 26067ac4-084c-44fe-8947-5adca4a3932a
+        sql_source: manual
+        term_id: bd49cc7e-846c-438b-843b-1692feaec171
+    description: 고장(dt_reason='BRK') 정지 시간 합계, 시간 단위. 계획정비·기종변경은 제외.
+    ai_context:
+      synonyms:
+      - 고장 정지시간 (Breakdown Hours)
+  - name: eqp_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: eqp_id
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+- name: equipment
+  source: hanbit_mfg.mes.eqp
+  description: Represents a piece of equipment including its unique identifier and
+    human-readable name.
+  primary_key:
+  - equipment_identifier
+  fields:
+  - name: equipment_name
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: eqp_nm
+    datatype: String
+    description: 'Human-readable equipment name combining site, line/level, equipment
+      type, and instance number, for example ''평택 L1 권선기 #1''.'
+  - name: line_cd
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: line_cd
+    datatype: String
+    description: Alphanumeric code identifying a production line, using values like
+      'L1', 'L2', 'L3'.
+  - name: equipment_identifier
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: eqp_id
+    datatype: String
+    description: Alphanumeric equipment identifier that uniquely identifies each piece
+      of equipment, used to link production logs and work orders; formatted as strings
+      like '1L1M1'.
+  - name: plant_cd
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: plant_cd
+    datatype: String
+    description: Alphanumeric code identifying the plant where the equipment is located,
+      using values like 'P100' or 'P200'.
+- name: invoice
+  source: hanbit_mfg.erp.inv_h
+  description: A commercial invoice issued to a customer that identifies the invoice
+    and records the issuance date.
+  primary_key:
+  - invoice_number
+  fields:
+  - name: so_no
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: so_no
+    datatype: String
+    description: so_no is the alphanumeric sales order identifier (e.g., SO2500002)
+      that links the invoice to the originating sales order.
+  - name: invoice_number
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: inv_no
+    datatype: String
+    description: inv_no uniquely identifies the invoice as a string (e.g., IV25000001)
+      and links this invoice to its line items and any return records.
+  - name: invoice_date
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: inv_dt
+    datatype: Date
+    description: inv_dt records the invoice issuance date in YYYY-MM-DD format.
+  - name: cust_cd
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: cust_cd
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+- name: invoice_line
+  source: hanbit_mfg.erp.inv_d
+  description: A single line item on an invoice capturing the item position, quantity,
+    monetary amount, and applicable VAT for that line.
+  primary_key:
+  - inv_no
+  - line_number
+  fields:
+  - name: line_number
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: line_no
+    datatype: Integer
+    description: 'Sequential smallint identifying the line''s position on the invoice,
+      represented as an integer (samples: 1, 2, 3, 4).'
+  - name: line_amount
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: amt
+    datatype: Decimal
+    description: 세금계산서 라인 공급가액(VAT 제외, KRW). 재무팀 공식 '매출'은 이 값의 합계다. Supply amount
+      excluding VAT; the official revenue measure.
+  - name: quantity
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: qty
+    datatype: Integer
+    description: 'Integer quantity of whole units on the invoice line, stored as an
+      integer (samples: 100, 10, 20, 200, 50).'
+  - name: vat_amount
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: vat_amt
+    datatype: Decimal
+    description: Numeric VAT amount applied to the invoice line, stored as numeric;
+      in samples it equals 10% of the line's monetary amount.
+  - name: 매출_revenue
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: SUM(inv_d.amt)
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: sql_attribute
+        id: 1fb49dcb-0e47-4c4e-b2b5-4737b83e88de
+        ossie_expression: SUM(inv_d.amt)
+        sql: SELECT SUM(inv_d.amt) FROM erp.inv_d JOIN erp.inv_h ON inv_d.inv_no =
+          inv_h.inv_no
+        sql_column_is:
+        - 2b8bc155-3531-45fc-aeb6-dd542043ca1b
+        - 841c597d-4de8-4aa5-8362-78aee04d9887
+        - 48fa32b4-77ae-44a3-a792-3f32e191f00e
+        sql_source: manual
+        term_id: 3790097b-d5ba-4a08-a56c-1563ae4f9e0a
+    description: '재무팀 공식 매출 = 세금계산서 공급가액(VAT 제외) 합계. 기간은 세금계산서일(inv_dt) 기준. 수주금액·VAT
+      포함 금액과 다르다. Official revenue: invoiced supply amount, VAT excluded.'
+    ai_context:
+      synonyms:
+      - 매출 (Revenue)
+  - name: inv_no
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: inv_no
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+  - name: item_cd
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: item_cd
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+- name: item
+  source: hanbit_mfg.mst.item_m
+  description: Master record for each product or manufactured item, capturing identifying
+    code, name/description, and standard cost.
+  primary_key:
+  - item_code
+  fields:
+  - name: standard_cost
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: std_cost
+    datatype: Decimal
+    description: Standard cost amount for the item stored as a numeric value (e.g.,
+      182000).
+  - name: item_name
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: item_nm
+    datatype: String
+    description: Product name and model description in Korean used to describe each
+      item (for example '서보모터 SM-100').
+  - name: item_type
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: item_type
+    datatype: String
+    description: Code indicating the item's type or manufacturing category, with values
+      such as FG, RM, and SFG.
+  - name: uom
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: uom
+    datatype: String
+    description: Unit-of-measure code for the item specifying measurement units, using
+      values like EA and KG.
+  - name: item_code
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: item_cd
+    datatype: String
+    description: Alphanumeric product code that uniquely identifies each item and
+      links inventory, returns, sales order lines, and work orders (e.g., FG-100).
+- name: production_result
+  source: hanbit_mfg.mes.prod_rslt
+  description: Counts and context of produced units recorded for a specific work order
+    line/step (date and shift included).
+  primary_key:
+  - work_order_number
+  - sequence_number
+  fields:
+  - name: sequence_number
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: seq
+    datatype: Integer
+    description: Specifies the sequence number (small integer) of the line, item,
+      or production step within the work order.
+  - name: good_quantity
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: good_qty
+    datatype: Integer
+    description: Integer count of good, acceptable units produced for this work order
+      line/step in this recorded result.
+  - name: result_date
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: rslt_dt
+    datatype: Date
+    description: The calendar date when this production result was recorded, formatted
+      as YYYY-MM-DD.
+  - name: nonconforming_quantity
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: ng_qty
+    datatype: Integer
+    description: MES 공정 불량 수량(NG). 공정 불량률의 공식 분자. QMS 검사 불량(defect_qty)보다 크다 (검사가
+      일부 불량을 놓치기 때문). Process NG quantity from MES.
+  - name: work_order_number
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: wo_no
+    datatype: String
+    description: Identifies the work order for which results were recorded, using
+      an alphanumeric identifier such as 'WO25000238'.
+  - name: shift_code
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: shift_cd
+    datatype: String
+    description: Single-character code indicating the production shift, for example
+      'D' (day) or 'N' (night).
+  - name: 공정_불량률_process_defect_rate
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: CAST(SUM(prod_rslt.ng_qty) AS DECIMAL) / NULLIF(SUM(prod_rslt.good_qty
+          + prod_rslt.ng_qty), 0)
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: sql_attribute
+        id: 6ab9255c-2852-49f6-9958-78a738b73669
+        ossie_expression: CAST(SUM(prod_rslt.ng_qty) AS DECIMAL) / NULLIF(SUM(prod_rslt.good_qty
+          + prod_rslt.ng_qty), 0)
+        sql: SELECT SUM(prod_rslt.ng_qty)::numeric / NULLIF(SUM(prod_rslt.good_qty
+          + prod_rslt.ng_qty), 0) FROM mes.prod_rslt
+        sql_column_is:
+        - 89e06e51-587d-4014-b8f2-ba13e2b3c4ee
+        - 6f09d648-61ef-4b82-918a-43c954fd93ec
+        sql_source: manual
+        term_id: 087133df-78a6-42b8-9175-ff570da49ca4
+    description: 공정 불량률 = SUM(ng_qty) / SUM(good_qty + ng_qty), MES 실적 기준 (품질팀 공식).
+      비율의 평균이 아니라 합계의 비율로 계산한다.
+    ai_context:
+      synonyms:
+      - 공정 불량률 (Process Defect Rate)
+- name: region
+  source: hanbit_mfg.mst.rgn
+  description: Geographic region used for reporting and segmentation, identified by
+    a code and a human-readable name.
+  primary_key:
+  - region_code
+  fields:
+  - name: cntry_cd
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: cntry_cd
+    datatype: String
+    description: Two-letter country code (format like 'KR') that indicates the country
+      associated with the region.
+  - name: region_name
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: rgn_nm
+    datatype: String
+    description: Human-readable name of the geographic area provided in local or English
+      labels (e.g., '수도권', 'North America') for reporting and grouping.
+  - name: region_code
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: rgn_cd
+    datatype: String
+    description: Alphanumeric region identifier (format like 'R01') that uniquely
+      identifies a geographic area and links customers to their region.
+- name: return_transaction
+  source: hanbit_mfg.erp.rtn
+  description: A record representing a returned item transaction, capturing the return
+    reference, quantity returned, monetary amount, and date of the return.
+  primary_key:
+  - return_reference
+  fields:
+  - name: return_reason_code
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: reason_cd
+    datatype: String
+    description: 반품 사유 코드. 'DEF'=제품 불량, 'WRG'=오배송, 'LAT'=납기 지연.
+  - name: return_date
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: rtn_dt
+    datatype: Date
+    description: Date the return transaction occurred, stored in YYYY-MM-DD format.
+  - name: quantity_returned
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: rtn_qty
+    datatype: Integer
+    description: Integer count of units returned in the return transaction (e.g.,
+      1, 10, 2).
+  - name: return_amount
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: rtn_amt
+    datatype: Decimal
+    description: Numeric monetary value of the return transaction, expressed as a
+      numeric amount (e.g., 167010).
+  - name: return_reference
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: rtn_no
+    datatype: String
+    description: Alphanumeric reference that uniquely identifies the return transaction,
+      formatted like 'RT2500001'.
+  - name: 반품금액_return_amount
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: SUM(rtn.rtn_amt)
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: sql_attribute
+        id: 96a28922-b95d-4637-a098-fef6d9938989
+        ossie_expression: SUM(rtn.rtn_amt)
+        sql: SELECT SUM(rtn.rtn_amt) FROM erp.rtn
+        sql_column_is:
+        - 86460b23-0818-4f56-b617-b5e0efeed79c
+        sql_source: manual
+        term_id: 27ccdc56-eb7b-4df0-8ded-ba3a244bb8ce
+    description: 반품 공급가액(VAT 제외) 합계. 순매출 = 매출 - 반품금액. 기간은 반품일(rtn_dt) 기준.
+    ai_context:
+      synonyms:
+      - 반품금액 (Return Amount)
+  - name: inv_no
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: inv_no
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+  - name: item_cd
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: item_cd
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+- name: sales_order
+  source: hanbit_mfg.erp.so_h
+  description: Header-level information for a customer sales order (one record per
+    sales order).
+  primary_key:
+  - sales_order_number
+  fields:
+  - name: sales_order_date
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: so_dt
+    datatype: Date
+    description: Date on which the sales order is recorded, expressed in YYYY-MM-DD
+      format.
+  - name: sales_order_status
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: status
+    datatype: String
+    description: '수주 상태 코드. ''O''=미출하(open), ''S''=출하(shipped), ''C''=마감(closed),
+      ''X''=취소(cancelled). 수주금액 집계 시 취소(''X'')는 제외한다. Order status: X means cancelled.'
+  - name: sales_order_currency
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: cur
+    datatype: String
+    description: Three-letter currency code (e.g., KRW, USD) that specifies the currency
+      used for monetary amounts on the sales order.
+  - name: sales_order_number
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: so_no
+    datatype: String
+    description: Unique identifier for a sales order (e.g., SO2500001) that links
+      the order header to its order line items and replicated header copies.
+  - name: cust_cd
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: cust_cd
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+- name: sales_order_hanbit_mfg_erp_so_h_2023
+  source: hanbit_mfg.erp.so_h_2023
+  description: Sales order header record (one row per sales order).
+  primary_key:
+  - so_no
+  ai_context:
+    synonyms:
+    - Sales Order (hanbit_mfg.erp.so_h_2023)
+  fields:
+  - name: sales_order_date
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: so_dt
+    datatype: Date
+    description: The calendar date of the sales order, recorded in YYYY-MM-DD format.
+  - name: sales_order_status_code
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: status
+    datatype: String
+    description: Single-character code indicating the sales order's current status,
+      using values such as 'C', 'S', 'X', or 'O'.
+  - name: currency_code
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: cur
+    datatype: String
+    description: Three-letter currency code specifying the order currency, for example
+      'KRW' or 'USD'.
+  - name: so_no
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: so_no
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+  - name: cust_cd
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: cust_cd
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+- name: sales_order_line
+  source: hanbit_mfg.erp.so_d
+  description: A single line item on a sales order representing the quantity, unit
+    pricing, and discount for a product or service.
+  primary_key:
+  - so_no
+  - line_number
+  fields:
+  - name: quantity
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: qty
+    datatype: Integer
+    description: 'Specifies the integer quantity of units ordered on this sales order
+      line (examples: 100, 10, 20).'
+  - name: unit_price
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: unit_prc
+    datatype: Decimal
+    description: 'Records the line item''s unit price as a numeric value (examples:
+      479200, 146200), representing price per unit.'
+  - name: discount_rate
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: disc_rt
+    datatype: Decimal
+    description: Specifies the discount rate applied to the line, stored as a numeric
+      decimal fraction (e.g., 0.05 = 5%).
+  - name: line_number
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: line_no
+    datatype: Integer
+    description: 'Identifies the line item''s sequential position within the sales
+      order, recorded as a smallint (examples: 1, 2, 3).'
+  - name: 수주금액_order_amount
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: SUM(so_d.qty * so_d.unit_prc * (1 - so_d.disc_rt))
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: sql_attribute
+        id: c59b0858-6aa9-4b60-92f9-e4a117db2b36
+        ossie_expression: SUM(so_d.qty * so_d.unit_prc * (1 - so_d.disc_rt))
+        sql: SELECT SUM(so_d.qty * so_d.unit_prc * (1 - so_d.disc_rt)) FROM erp.so_d
+          JOIN erp.so_h ON so_d.so_no = so_h.so_no WHERE so_h.status <> 'X'
+        sql_column_is:
+        - e8b99151-8207-49fb-a741-6e6e7898cee3
+        - 5ae1f488-dbdc-4668-9a3c-80ffdd603ec5
+        - 0c7875ce-da63-4cb0-b46b-2beb094705f8
+        - c76c0c87-b9b7-4e03-a272-20555ce0fa52
+        - 427f805b-0ce7-4b04-bd99-60c50fc2343d
+        - e703c90d-5c50-41ac-bad2-f1daaf6a3bac
+        sql_source: manual
+        term_id: 5ea22ccd-3ded-4d28-84a2-554adbeae8cf
+    description: 수주금액 = 수량 x 단가 x (1 - 할인율), 취소 주문(status='X') 제외. 기간은 수주일(so_dt)
+      기준. '매출'과 다르다.
+    ai_context:
+      synonyms:
+      - 수주금액 (Order Amount)
+  - name: so_no
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: so_no
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+  - name: item_cd
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: item_cd
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+- name: work_order
+  source: hanbit_mfg.mes.wo
+  description: A record representing a scheduled work order that defines the work
+    to be performed, planned quantity, timing, and current status.
+  primary_key:
+  - work_order_number
+  fields:
+  - name: work_order_number
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: wo_no
+    datatype: String
+    description: Alphanumeric text identifier for the work order, shown like 'WO25000001',
+      used to link defects and other records to this work order.
+  - name: planned_quantity
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: plan_qty
+    datatype: Integer
+    description: Planned integer quantity to be produced or processed for the work
+      order, shown as values like 100 or 300.
+  - name: scheduled_end_date_and_time
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: end_dt
+    datatype: DateTime
+    description: Scheduled end timestamp for the work order in format YYYY-MM-DD HH:MM:SS
+      recording planned completion date and time.
+  - name: work_order_status_code
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: status
+    datatype: String
+    description: Single-character status code indicating the work order's current
+      state, with values like 'D', 'P', and 'R'.
+  - name: scheduled_start_date_and_time
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: start_dt
+    datatype: DateTime
+    description: Scheduled start timestamp for the work order in format YYYY-MM-DD
+      HH:MM:SS recording planned start date and time.
+  - name: eqp_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: eqp_id
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+  - name: item_cd
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: item_cd
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+nonportable_extensions:
+- vendor_name: NVIDIA_AUTO_ONTOLOGY
+  data:
+    model_name: hanbit_mfg
+    native_document:
+      data_layer:
+        databases:
+        - dialect: postgres
+          id: 6b83aa4c-6907-423c-8684-e7b822a06a43
+          schemas:
+          - database_name: hanbit_mfg
+            id: 89b2a6cd-ed81-4696-91d5-b84c2dd914d1
+            name: erp
+            tables:
+            - columns:
+              - description: ''
+                id: 2b8bc155-3531-45fc-aeb6-dd542043ca1b
+                is_nullable: false
+                is_unique: false
+                name: inv_no
+                sample_values:
+                - IV25000002
+                - IV25000003
+                - IV25000012
+                - IV25000019
+                - IV25000021
+                type: character varying
+              - description: 'Sequential line number indicating the position of the
+                  item within the document or transaction (samples: 1, 2, 3, 4).'
+                id: 646d80bb-9904-4fa9-8f14-a18383e05c82
+                is_nullable: false
+                is_unique: false
+                name: line_no
+                sample_values:
+                - 1
+                - 2
+                - 3
+                - 4
+                type: smallint
+              - description: ''
+                id: bc801559-1bea-4bb8-9531-131d8d2ca9d4
+                is_nullable: false
+                is_unique: false
+                name: item_cd
+                sample_values:
+                - FG-300
+                - FG-100
+                - FG-200
+                - FG-150
+                - FG-500
+                type: character varying
+              - description: 'Quantity of units for the line item, represented as
+                  an integer (samples: 100, 10, 20, 200, 50).'
+                id: ed1da7c9-7fc9-4101-9980-30cf75344d03
+                is_nullable: false
+                is_unique: false
+                name: qty
+                sample_values:
+                - 100
+                - 10
+                - 20
+                - 200
+                - 50
+                type: integer
+              - description: 'Numeric monetary amount for the line item (samples:
+                  24130000, 2413000, 2777800, 27778000, 1388900).'
+                id: 841c597d-4de8-4aa5-8362-78aee04d9887
+                is_nullable: false
+                is_unique: false
+                name: amt
+                sample_values:
+                - 24130000
+                - 2413000
+                - 2777800
+                - 27778000
+                - 1388900
+                type: numeric
+              - description: 'Numeric VAT (tax) amount applied to the line item, which
+                  in the samples equals 10% of amt (samples: 2413000, 241300, 277780,
+                  2777800, 138890).'
+                id: 754d4ef6-6390-4443-a8e0-223f918aff21
+                is_nullable: false
+                is_unique: false
+                name: vat_amt
+                sample_values:
+                - 2413000
+                - 241300
+                - 277780
+                - 2777800
+                - 138890
+                type: numeric
+              description: ''
+              id: 700692e2-569c-414c-a6dd-3dd209cc4289
+              name: inv_d
+              pk:
+              - inv_no
+              - line_no
+              type: base table
+            - columns:
+              - description: Invoice number stored as a string that identifies each
+                  invoice (e.g., IV25000001).
+                id: 48fa32b4-77ae-44a3-a792-3f32e191f00e
+                is_nullable: false
+                is_unique: true
+                name: inv_no
+                sample_values:
+                - IV25000001
+                - IV25000002
+                - IV25000003
+                - IV25000004
+                - IV25000005
+                type: character varying
+              - description: Alphanumeric sales order identifier stored as a variable-length
+                  string, exemplified by values like 'SO2500002'.
+                id: c25bc874-e33b-4669-be07-7ff9b05dcc5f
+                is_nullable: false
+                is_unique: true
+                name: so_no
+                sample_values:
+                - SO2500002
+                - SO2500003
+                - SO2500005
+                - SO2500008
+                - SO2500009
+                type: character varying
+              - description: ''
+                id: 632b89b6-82fc-45ae-bf37-1cfb1c925678
+                is_nullable: false
+                is_unique: false
+                name: cust_cd
+                sample_values:
+                - C0013
+                - C0028
+                - C0021
+                - C0019
+                - C0025
+                type: character varying
+              - description: Date on which the invoice was issued.
+                id: 4f9f2292-b2ad-46ed-966f-6ae0b720bb51
+                is_nullable: false
+                is_unique: false
+                name: inv_dt
+                sample_values: []
+                type: date
+              description: ''
+              id: eb8f2855-dfd1-4507-850c-b6592fe06cc1
+              name: inv_h
+              pk:
+              - inv_no
+              type: base table
+            - columns:
+              - description: Alphanumeric return reference code used to identify the
+                  return record (e.g., "RT2500001").
+                id: 096fb969-1e43-48ed-8d19-ccf2065de2c9
+                is_nullable: false
+                is_unique: true
+                name: rtn_no
+                sample_values:
+                - RT2500001
+                - RT2500002
+                - RT2500003
+                - RT2500004
+                - RT2500005
+                type: character varying
+              - description: ''
+                id: e6c1003e-e1e2-4ce5-aa47-3f7721cbc3de
+                is_nullable: false
+                is_unique: false
+                name: inv_no
+                sample_values:
+                - IV25000034
+                - IV25000060
+                - IV25000235
+                - IV25000368
+                - IV25001027
+                type: character varying
+              - description: ''
+                id: afe85f7f-e200-488b-8bf7-ff1ae84bae3d
+                is_nullable: false
+                is_unique: false
+                name: item_cd
+                sample_values:
+                - FG-600
+                - FG-510
+                - FG-500
+                - FG-150
+                - FG-100
+                type: character varying
+              - description: Integer count of units returned in the return transaction
+                  (e.g., 1, 10, 2).
+                id: cc5e9996-6888-4584-96a3-2fe4092c6bde
+                is_nullable: false
+                is_unique: false
+                name: rtn_qty
+                sample_values:
+                - 1
+                - 10
+                - 2
+                - 5
+                - 20
+                type: integer
+              - description: Numeric monetary amount associated with the return transaction
+                  (stored as a numeric value, e.g., 167010).
+                id: 86460b23-0818-4f56-b617-b5e0efeed79c
+                is_nullable: false
+                is_unique: false
+                name: rtn_amt
+                sample_values:
+                - 167010
+                - 6644300
+                - 605150
+                - 241300
+                - 1670100
+                type: numeric
+              - description: Date on which the return transaction occurred.
+                id: 3046a09a-d93a-4046-ab77-4122c003e5be
+                is_nullable: false
+                is_unique: false
+                name: rtn_dt
+                sample_values: []
+                type: date
+              - description: reason_cd is a character varying field containing a short
+                  reason code for the record, with example values such as 'DEF', 'WRG',
+                  and 'LAT'.
+                id: da6b228b-d1a0-4ba6-b57a-458d78aae524
+                is_nullable: true
+                is_unique: false
+                name: reason_cd
+                sample_values:
+                - DEF
+                - WRG
+                - LAT
+                type: character varying
+              description: ''
+              id: d1d5de7a-bd6a-43ca-9364-bd0147e28742
+              name: rtn
+              pk:
+              - rtn_no
+              type: base table
+            - columns:
+              - description: ''
+                id: e703c90d-5c50-41ac-bad2-f1daaf6a3bac
+                is_nullable: false
+                is_unique: false
+                name: so_no
+                sample_values:
+                - SO2500001
+                - SO2500003
+                - SO2500005
+                - SO2500007
+                - SO2500016
+                type: character varying
+              - description: Sequential line number identifying the position of the
+                  item within the record's line items.
+                id: 5b200f71-78d3-4f5b-ad2e-11a036cb72eb
+                is_nullable: false
+                is_unique: false
+                name: line_no
+                sample_values:
+                - 1
+                - 2
+                - 3
+                - 4
+                type: smallint
+              - description: ''
+                id: 34993af5-ed95-4702-8558-672732540b8e
+                is_nullable: false
+                is_unique: false
+                name: item_cd
+                sample_values:
+                - FG-300
+                - FG-200
+                - FG-700
+                - FG-100
+                - FG-150
+                type: character varying
+              - description: Quantity of units for the line item.
+                id: e8b99151-8207-49fb-a741-6e6e7898cee3
+                is_nullable: false
+                is_unique: false
+                name: qty
+                sample_values:
+                - 100
+                - 10
+                - 20
+                - 5
+                - 200
+                type: integer
+              - description: Unit price for the line item recorded as a numeric value.
+                id: c76c0c87-b9b7-4e03-a272-20555ce0fa52
+                is_nullable: false
+                is_unique: false
+                name: unit_prc
+                sample_values:
+                - 479200
+                - 146200
+                - 85700
+                - 254000
+                - 349700
+                type: numeric
+              - description: Discount rate applied to the line item, represented as
+                  a decimal fraction (e.g., 0.05 = 5%).
+                id: 427f805b-0ce7-4b04-bd99-60c50fc2343d
+                is_nullable: false
+                is_unique: false
+                name: disc_rt
+                sample_values:
+                - 0.05
+                - 0.07
+                - 0.12
+                - 0.14
+                - 0
+                type: numeric
+              description: ''
+              id: 42d66a00-cc4f-4153-9a76-c820c3a183d6
+              name: so_d
+              pk:
+              - so_no
+              - line_no
+              type: base table
+            - columns:
+              - description: Identifier string for a sales order, shown in samples
+                  like 'SO2500001'.
+                id: 0c7875ce-da63-4cb0-b46b-2beb094705f8
+                is_nullable: false
+                is_unique: true
+                name: so_no
+                sample_values:
+                - SO2500001
+                - SO2500002
+                - SO2500003
+                - SO2500004
+                - SO2500005
+                type: character varying
+              - description: ''
+                id: e2edc39c-74ff-4ef3-93c0-022fe7d5cc56
+                is_nullable: false
+                is_unique: false
+                name: cust_cd
+                sample_values:
+                - C0013
+                - C0021
+                - C0002
+                - C0028
+                - C0020
+                type: character varying
+              - description: Date value representing the date associated with the
+                  sales order.
+                id: a70c396b-6122-4a10-9858-6ab4d49b52eb
+                is_nullable: false
+                is_unique: false
+                name: so_dt
+                sample_values: []
+                type: date
+              - description: Single-character code representing the sales order status,
+                  with sample values 'C', 'S', 'O', and 'X'.
+                id: 5ae1f488-dbdc-4668-9a3c-80ffdd603ec5
+                is_nullable: false
+                is_unique: false
+                name: status
+                sample_values:
+                - C
+                - S
+                - O
+                - X
+                type: character
+              - description: Three-letter currency code for the sales order, shown
+                  in samples like 'KRW' and 'USD'.
+                id: 9c19d644-5c29-45f3-a384-f1b0b0cc560b
+                is_nullable: false
+                is_unique: false
+                name: cur
+                sample_values:
+                - KRW
+                - USD
+                type: character
+              description: ''
+              id: 3bb32156-f303-4376-9450-e4955c6fe6e0
+              name: so_h
+              pk:
+              - so_no
+              type: base table
+            - columns:
+              - description: Alphanumeric sales order identifier (character varying)
+                  presented in a format like 'SO2300001'.
+                id: 5090f0bd-1c02-44aa-bf53-1352e035fa9e
+                is_nullable: false
+                is_unique: true
+                name: so_no
+                sample_values:
+                - SO2300001
+                - SO2300002
+                - SO2300003
+                - SO2300004
+                - SO2300005
+                type: character varying
+              - description: ''
+                id: bc3f5adb-6c20-4042-855c-302b4ccba99f
+                is_nullable: false
+                is_unique: false
+                name: cust_cd
+                sample_values:
+                - C0003
+                - C0024
+                - C0016
+                - C0023
+                - C0022
+                type: character varying
+              - description: Date field recording the sales order date (date).
+                id: 2c56ef0f-4dec-4ce5-8aa7-9be8b4548677
+                is_nullable: false
+                is_unique: false
+                name: so_dt
+                sample_values: []
+                type: date
+              - description: Single-character order status code (character) with sample
+                  values such as 'C', 'S', 'X', and 'O'.
+                id: 8044135b-ec62-4757-acd2-20a0dd6faf3f
+                is_nullable: false
+                is_unique: false
+                name: status
+                sample_values:
+                - C
+                - S
+                - X
+                - O
+                type: character
+              - description: Three-letter currency code (character) indicating the
+                  order currency, for example 'KRW' or 'USD'.
+                id: c0182328-99cb-465d-8862-677d3a4f727d
+                is_nullable: false
+                is_unique: false
+                name: cur
+                sample_values:
+                - KRW
+                - USD
+                type: character
+              description: ''
+              id: 7753d598-8c0a-48f2-9bf3-06d72f251b35
+              name: so_h_2023
+              pk:
+              - so_no
+              type: base table
+          - database_name: hanbit_mfg
+            id: 6d071aea-f725-4f8b-99dc-4f593f0a0eb5
+            name: mes
+            tables:
+            - columns:
+              - description: Integer identifier for the dt record.
+                id: 968c9a65-cc4c-4a4b-bb47-c3cd6ab99024
+                is_nullable: false
+                is_unique: true
+                name: dt_id
+                sample_values:
+                - 1
+                - 2
+                - 3
+                - 4
+                - 5
+                type: integer
+              - description: ''
+                id: a6e31471-c13d-4454-a8e2-7f34774e7379
+                is_nullable: false
+                is_unique: false
+                name: eqp_id
+                sample_values:
+                - 2L3M2
+                - 2L1M1
+                - 2L2M1
+                - 1L3M1
+                - 1L1M2
+                type: character varying
+              - description: Timestamp without time zone indicating the start of the
+                  dt interval.
+                id: b1e724f6-154d-4fe8-97b8-819327dcbbfb
+                is_nullable: false
+                is_unique: true
+                name: dt_start
+                sample_values: []
+                type: timestamp without time zone
+              - description: Timestamp without time zone indicating the end of the
+                  dt interval.
+                id: eef1168f-144c-48b7-9701-3ac7d637a7e0
+                is_nullable: false
+                is_unique: true
+                name: dt_end
+                sample_values: []
+                type: timestamp without time zone
+              - description: 'Character varying code indicating the reason for the
+                  dt (examples: CHG, PM, BRK, MAT).'
+                id: 26067ac4-084c-44fe-8947-5adca4a3932a
+                is_nullable: false
+                is_unique: false
+                name: dt_reason
+                sample_values:
+                - CHG
+                - PM
+                - BRK
+                - MAT
+                type: character varying
+              description: ''
+              id: bcd672ba-5f08-46c2-a933-a79ca30276d8
+              name: dt_log
+              pk:
+              - dt_id
+              type: base table
+            - columns:
+              - description: Unique equipment identifier code for each piece of equipment,
+                  represented as alphanumeric strings such as '1L1M1'.
+                id: 3307de92-ec41-42e9-a1cd-1385bb0af8f2
+                is_nullable: false
+                is_unique: true
+                name: eqp_id
+                sample_values:
+                - 1L1M1
+                - 1L1M2
+                - 1L2M1
+                - 1L2M2
+                - 1L3M1
+                type: character varying
+              - description: 'Human-readable equipment name that includes site (''평택''),
+                  line/level (e.g., ''L1''), equipment type (e.g., ''권선기'' or ''조립기''),
+                  and instance number, exemplified by ''평택 L1 권선기 #1''.'
+                id: c4389627-dcdc-4d97-ae21-5b51612207a6
+                is_nullable: false
+                is_unique: true
+                name: eqp_nm
+                sample_values:
+                - '평택 L1 권선기 #1'
+                - '평택 L1 조립기 #2'
+                - '평택 L2 권선기 #1'
+                - '평택 L2 조립기 #2'
+                - '평택 L3 권선기 #1'
+                type: character varying
+              - description: Character varying alphanumeric code that identifies a
+                  line, as shown by sample values 'L1', 'L2', 'L3'.
+                id: 8274c2b5-9552-4190-83aa-e7b9111e2d85
+                is_nullable: false
+                is_unique: false
+                name: line_cd
+                sample_values:
+                - L1
+                - L2
+                - L3
+                type: character varying
+              - description: Character varying alphanumeric code that identifies a
+                  plant, as shown by sample values 'P100', 'P200'.
+                id: 8fe79640-6e04-4a7b-9603-32b3d325d086
+                is_nullable: false
+                is_unique: false
+                name: plant_cd
+                sample_values:
+                - P100
+                - P200
+                type: character varying
+              description: ''
+              id: f9f02843-4a3d-4fed-9f6a-e5c063a4848d
+              name: eqp
+              pk:
+              - eqp_id
+              type: base table
+            - columns:
+              - description: Work order identifier string, e.g., 'WO25000238'.
+                id: 2805666c-87fa-456b-93c4-54b947ceb0e7
+                is_nullable: false
+                is_unique: false
+                name: wo_no
+                sample_values:
+                - WO25000238
+                - WO25000040
+                - WO25000078
+                - WO25000082
+                - WO25000103
+                type: character varying
+              - description: Sequence number (smallint) representing the ordered line/item
+                  or step within the work order.
+                id: cc17af69-0cd9-46b5-9914-d079fc07ffd6
+                is_nullable: false
+                is_unique: false
+                name: seq
+                sample_values:
+                - 1
+                - 2
+                - 3
+                - 4
+                - 5
+                type: smallint
+              - description: Date when the result was recorded.
+                id: 4751bf73-f440-4b11-a011-ad4c2e2893fe
+                is_nullable: false
+                is_unique: false
+                name: rslt_dt
+                sample_values: []
+                type: date
+              - description: Single-character code indicating the production shift,
+                  for example 'D' (day) or 'N' (night).
+                id: 49bca5e3-517c-4a8b-bf06-9f24c8693520
+                is_nullable: false
+                is_unique: false
+                name: shift_cd
+                sample_values:
+                - D
+                - N
+                type: character
+              - description: Integer count of good (acceptable) units produced or
+                  recorded for this record.
+                id: 89e06e51-587d-4014-b8f2-ba13e2b3c4ee
+                is_nullable: false
+                is_unique: false
+                name: good_qty
+                sample_values:
+                - 60
+                - 59
+                - 98
+                - 58
+                - 77
+                type: integer
+              - description: Integer count of nonconforming/defective (NG) units recorded
+                  for this record.
+                id: 6f09d648-61ef-4b82-918a-43c954fd93ec
+                is_nullable: false
+                is_unique: false
+                name: ng_qty
+                sample_values:
+                - 1
+                - 0
+                - 2
+                - 3
+                - 4
+                type: integer
+              description: ''
+              id: 67349084-d184-433f-96d0-ab2a36dcd784
+              name: prod_rslt
+              pk:
+              - wo_no
+              - seq
+              type: base table
+            - columns:
+              - description: Alphanumeric identifier for a work order stored as text,
+                  shown in samples like 'WO25000001'.
+                id: 3c458e84-5403-4a71-8d03-2c4d0cb53bf4
+                is_nullable: false
+                is_unique: true
+                name: wo_no
+                sample_values:
+                - WO25000001
+                - WO25000002
+                - WO25000003
+                - WO25000004
+                - WO25000005
+                type: character varying
+              - description: ''
+                id: 4ee13a98-de8a-428b-8ea0-4195576811eb
+                is_nullable: false
+                is_unique: false
+                name: item_cd
+                sample_values:
+                - FG-210
+                - SF-610
+                - FG-100
+                - SF-110
+                - FG-600
+                type: character varying
+              - description: ''
+                id: cd0d74d3-ae26-4cb5-b50d-9d4ddb0166c7
+                is_nullable: false
+                is_unique: false
+                name: eqp_id
+                sample_values:
+                - 1L3M1
+                - 1L1M1
+                - 1L2M2
+                - 2L3M2
+                - 2L3M1
+                type: character varying
+              - description: Planned quantity for the work order represented as an
+                  integer, shown in samples like 100 or 300.
+                id: b7b7ca22-1efe-415b-8aa3-b494ef545dd9
+                is_nullable: false
+                is_unique: false
+                name: plan_qty
+                sample_values:
+                - 100
+                - 300
+                - 200
+                - 500
+                type: integer
+              - description: Timestamp recording the scheduled start date and time
+                  for the work order.
+                id: 5fbccba5-586f-4a26-a7d2-55e9c061c77f
+                is_nullable: false
+                is_unique: false
+                name: start_dt
+                sample_values: []
+                type: timestamp without time zone
+              - description: Timestamp recording the scheduled end date and time for
+                  the work order.
+                id: 1acbc8a2-7b28-4e2e-b3b0-0f441e220d85
+                is_nullable: true
+                is_unique: false
+                name: end_dt
+                sample_values: []
+                type: timestamp without time zone
+              - description: Single-character status code for the work order, with
+                  sample values such as 'D', 'P', and 'R'.
+                id: 3603e122-4b7d-4eff-ac25-91a614847f74
+                is_nullable: false
+                is_unique: false
+                name: status
+                sample_values:
+                - D
+                - P
+                - R
+                type: character
+              description: ''
+              id: 86aad065-e10b-4434-a35e-dcdb72131c85
+              name: wo
+              pk:
+              - wo_no
+              type: base table
+          - database_name: hanbit_mfg
+            id: 42efc65c-3012-4950-8624-16ba990ba8b3
+            name: mst
+            tables:
+            - columns:
+              - description: 'Alphanumeric code that uniquely identifies a customer
+                  (sample values: C0001, C0002, C0003, C0004, C0005).'
+                id: dcbec4d6-9d28-4af6-92a9-3367589b028f
+                is_nullable: false
+                is_unique: true
+                name: cust_cd
+                sample_values:
+                - C0001
+                - C0002
+                - C0003
+                - C0004
+                - C0005
+                type: character varying
+              - description: 'Name of the customer as recorded in the system (sample
+                  values: 대성모터스, 한결전자, 세진오토텍, 미래로보틱스, 가온정밀).'
+                id: ea7c533d-46e5-4c99-a922-b8379c9ec2a8
+                is_nullable: false
+                is_unique: true
+                name: cust_nm
+                sample_values:
+                - 대성모터스
+                - 한결전자
+                - 세진오토텍
+                - 미래로보틱스
+                - 가온정밀
+                type: character varying
+              - description: ''
+                id: a9f66fbe-4cd4-44ae-b77c-222b9298b835
+                is_nullable: true
+                is_unique: false
+                name: rgn_cd
+                sample_values:
+                - R03
+                - R04
+                - R01
+                - R10
+                - R02
+                type: character varying
+              - description: Text code identifying the customer's group or segment,
+                  using values such as 'OEM', 'DST', and 'GOV'.
+                id: f40181b1-c82a-4f03-866d-ee3ff555fabc
+                is_nullable: true
+                is_unique: false
+                name: cust_grp
+                sample_values:
+                - OEM
+                - DST
+                - GOV
+                type: character varying
+              - description: Date when the customer record was registered in the system.
+                id: 3561f140-4aa7-4b35-bced-e37d9b8cbf0b
+                is_nullable: true
+                is_unique: true
+                name: reg_dt
+                sample_values: []
+                type: date
+              - description: Single-character indicator of whether the customer is
+                  active ('Y' for active, 'N' for inactive).
+                id: 11cf2a04-4e79-48c3-a151-c57d0f1263b7
+                is_nullable: true
+                is_unique: false
+                name: active_yn
+                sample_values:
+                - Y
+                - N
+                type: character
+              description: ''
+              id: ecb068c9-6dc7-46f5-9e47-7cbab9bcecaf
+              name: cust_m
+              pk:
+              - cust_cd
+              type: base table
+            - columns:
+              - description: Alphanumeric product code used to identify each item,
+                  following patterns like 'FG-100'.
+                id: 294036e7-853e-4cde-84e1-1e14cb1f128a
+                is_nullable: false
+                is_unique: true
+                name: item_cd
+                sample_values:
+                - FG-100
+                - FG-150
+                - FG-200
+                - FG-210
+                - FG-300
+                type: character varying
+              - description: Product name and model description (in Korean) for the
+                  item, for example '서보모터 SM-100'.
+                id: 2680111b-e62c-4b94-8a7b-9b42d81fc8cc
+                is_nullable: false
+                is_unique: true
+                name: item_nm
+                sample_values:
+                - 서보모터 SM-100
+                - 서보모터 SM-150
+                - 감속기 RG-200
+                - 감속기 RG-210 고정밀
+                - 리니어 액추에이터 LA-300
+                type: character varying
+              - description: Character varying code indicating the item's type or
+                  manufacturing category with sample values FG, RM, and SFG.
+                id: df5b7e6c-550c-4c0e-8638-f8623d77e089
+                is_nullable: false
+                is_unique: false
+                name: item_type
+                sample_values:
+                - FG
+                - RM
+                - SFG
+                type: character varying
+              - description: Character varying code for the unit of measure of the
+                  item with sample values EA and KG.
+                id: 752e6d8c-ba31-4f75-9088-45111eb6a36f
+                is_nullable: false
+                is_unique: false
+                name: uom
+                sample_values:
+                - EA
+                - KG
+                type: character varying
+              - description: Numeric standard cost amount for the item (stored as
+                  a numeric value, e.g., 182000).
+                id: 3ed5b711-e667-405e-9322-677534cb4151
+                is_nullable: true
+                is_unique: true
+                name: std_cost
+                sample_values:
+                - 182000
+                - 241000
+                - 96000
+                - 154000
+                - 318000
+                type: numeric
+              description: ''
+              id: f735de01-cc4f-4640-9a81-afab8be9eb54
+              name: item_m
+              pk:
+              - item_cd
+              type: base table
+            - columns:
+              - description: Alphanumeric region code used to identify a geographic
+                  region (e.g., 'R01', 'R02', 'R03').
+                id: 6e07eedb-4b86-43e5-a6bd-c9ce6c876ed9
+                is_nullable: false
+                is_unique: true
+                name: rgn_cd
+                sample_values:
+                - R01
+                - R02
+                - R03
+                - R04
+                - R10
+                type: character varying
+              - description: Human-readable name of the geographic region provided
+                  as text in local or English labels (e.g., '수도권', '충청권', 'North America').
+                id: 1fe6b35a-7bbb-441c-a4f6-b7690ad6ca79
+                is_nullable: false
+                is_unique: true
+                name: rgn_nm
+                sample_values:
+                - 수도권
+                - 충청권
+                - 영남권
+                - 호남권
+                - North America
+                type: character varying
+              - description: Two-letter country code (e.g., 'KR', 'US', 'VN') that
+                  identifies the country associated with the record.
+                id: c1e13e68-b98d-4f53-9673-edc718090632
+                is_nullable: false
+                is_unique: false
+                name: cntry_cd
+                sample_values:
+                - KR
+                - US
+                - VN
+                type: character
+              description: ''
+              id: 7b4665c3-0b1f-4ace-a598-a99a39ce9ce8
+              name: rgn
+              pk:
+              - rgn_cd
+              type: base table
+          - database_name: hanbit_mfg
+            id: ab73b2ab-610a-4e06-9b30-ad7c0bf8c0d3
+            name: qms
+            tables:
+            - columns:
+              - description: Unique integer identifier for each defect record.
+                id: 12cb11b1-2a4d-40c7-9d34-a84cb856b22c
+                is_nullable: false
+                is_unique: true
+                name: defect_id
+                sample_values:
+                - 1
+                - 2
+                - 3
+                - 4
+                - 5
+                type: integer
+              - description: ''
+                id: c2d6867c-2f9e-4096-97ae-716992cc57eb
+                is_nullable: false
+                is_unique: false
+                name: wo_no
+                sample_values:
+                - WO25000152
+                - WO25000026
+                - WO25000102
+                - WO25000033
+                - WO25000108
+                type: character varying
+              - description: ''
+                id: c34624c6-b6f4-44ab-b3bc-30cf96f02cac
+                is_nullable: false
+                is_unique: false
+                name: defect_cd
+                sample_values:
+                - D01
+                - D02
+                - D03
+                - D04
+                - D05
+                type: character varying
+              - description: Integer count of defects recorded for the record.
+                id: 97d98885-e0c2-46ea-a305-e261e7e23e85
+                is_nullable: false
+                is_unique: false
+                name: defect_qty
+                sample_values:
+                - 1
+                - 2
+                - 3
+                - 4
+                type: integer
+              - description: Date when the inspection occurred.
+                id: c282aef7-d5bb-4c89-8cab-13651013face
+                is_nullable: false
+                is_unique: false
+                name: insp_dt
+                sample_values: []
+                type: date
+              description: ''
+              id: 6d1c807b-fb13-4339-9620-9cb56c3fdd8e
+              name: defect
+              pk:
+              - defect_id
+              type: base table
+            - columns:
+              - description: Code identifying the defect type, represented as a character
+                  string like 'D01', 'D02', etc.
+                id: 92fe4e6e-fbfb-416c-a773-c89d41493c89
+                is_nullable: false
+                is_unique: true
+                name: defect_cd
+                sample_values:
+                - D01
+                - D02
+                - D03
+                - D04
+                - D05
+                type: character varying
+              - description: Defect name or label in Korean describing the specific
+                  defect, such as '권선 단선', '절연 불량', or '치수 불량'.
+                id: f091785d-ddb5-4542-b996-b5154f9c5d40
+                is_nullable: false
+                is_unique: true
+                name: defect_nm
+                sample_values:
+                - 권선 단선
+                - 절연 불량
+                - 치수 불량
+                - 소음/진동
+                - 외관 스크래치
+                type: character varying
+              - description: High-level defect category indicating the classification
+                  of the defect, with sample values like '전기', '기구', and '외관'.
+                id: be338348-d8c2-4431-b126-5f70fc40015d
+                is_nullable: false
+                is_unique: false
+                name: category
+                sample_values:
+                - 전기
+                - 기구
+                - 외관
+                type: character varying
+              description: ''
+              id: 2a4c47b6-0db1-4184-933f-238d178185fe
+              name: defect_code
+              pk:
+              - defect_cd
+              type: base table
+        foreign_keys:
+        - source_column_id: a9f66fbe-4cd4-44ae-b77c-222b9298b835
+          target_column_id: 6e07eedb-4b86-43e5-a6bd-c9ce6c876ed9
+        - source_column_id: cd0d74d3-ae26-4cb5-b50d-9d4ddb0166c7
+          target_column_id: 3307de92-ec41-42e9-a1cd-1385bb0af8f2
+        - source_column_id: c34624c6-b6f4-44ab-b3bc-30cf96f02cac
+          target_column_id: 92fe4e6e-fbfb-416c-a773-c89d41493c89
+        - source_column_id: 2b8bc155-3531-45fc-aeb6-dd542043ca1b
+          target_column_id: 48fa32b4-77ae-44a3-a792-3f32e191f00e
+        - source_column_id: e703c90d-5c50-41ac-bad2-f1daaf6a3bac
+          target_column_id: 0c7875ce-da63-4cb0-b46b-2beb094705f8
+        joins: []
+      semantic_layer:
+        custom_analyses: []
+        semantic_fks:
+        - column_attribute_id: 817ed84b-10f7-4ef2-8c82-7e983baa76f6
+          column_id: c2d6867c-2f9e-4096-97ae-716992cc57eb
+          containment: 1.0
+          join_verified: true
+          method: value_confirmed
+          rationale: 'Column ''wo_no'' clearly references a Work Order Number: candidate
+            817ed84b is ''Work Order Number'' and its sample values (''WO25000001''
+            etc.) match the wo_no samples (WO25000152, WO25000026, ...).'
+          use_in_join_paths: true
+          vector_distance: 0.435459143344897
+        - column_attribute_id: d050fda4-ffb2-4245-84e9-2eb8000cee29
+          column_id: cd0d74d3-ae26-4cb5-b50d-9d4ddb0166c7
+          containment: null
+          join_verified: null
+          method: declared
+          rationale: null
+          use_in_join_paths: true
+          vector_distance: null
+        - column_attribute_id: 77ca7399-e463-40a7-aed0-d81e6fc8365e
+          column_id: e6c1003e-e1e2-4ce5-aa47-3f7721cbc3de
+          containment: 1.0
+          join_verified: true
+          method: value_confirmed
+          rationale: The FK inv_no contains values like 'IV25000034' and matches the
+            Invoice Number column which uses the 'IV' invoice identifier and sample
+            values 'IV25000001' etc., so it references that invoice PK.
+          use_in_join_paths: true
+          vector_distance: 0.46232689444374575
+        - column_attribute_id: d5f92199-dbaf-482d-a848-613bee062691
+          column_id: e703c90d-5c50-41ac-bad2-f1daaf6a3bac
+          containment: null
+          join_verified: null
+          method: declared
+          rationale: null
+          use_in_join_paths: true
+          vector_distance: null
+        - column_attribute_id: 9331a887-79db-4c65-a75b-d8ae4dcbc82f
+          column_id: bc3f5adb-6c20-4042-855c-302b4ccba99f
+          containment: 1.0
+          join_verified: true
+          method: value_confirmed
+          rationale: 'The FK cust_cd matches the Customer Code column: candidate 9331a887...
+            is explicitly ''Customer Code'' with identical alphanumeric samples (C0001,
+            C0002, C0003…), matching the FK sample values.'
+          use_in_join_paths: true
+          vector_distance: 0.458691933497848
+        - column_attribute_id: 67f1780c-441e-41c0-8bef-9a1e9f5a4cd7
+          column_id: a9f66fbe-4cd4-44ae-b77c-222b9298b835
+          containment: null
+          join_verified: null
+          method: declared
+          rationale: null
+          use_in_join_paths: true
+          vector_distance: null
+        - column_attribute_id: f9fab117-b700-4fe5-9a78-b69fb59204b4
+          column_id: afe85f7f-e200-488b-8bf7-ff1ae84bae3d
+          containment: 1.0
+          join_verified: true
+          method: value_confirmed
+          rationale: item_cd values (FG-100, FG-150, FG-200, FG-210, FG-300, FG-400,
+            FG-500, FG-510, FG-600) exactly match the Item Code candidate's description
+            and sample values (e.g., 'FG-100'), so it references that Item Code column.
+          use_in_join_paths: true
+          vector_distance: 0.45008408817211565
+        - column_attribute_id: 817ed84b-10f7-4ef2-8c82-7e983baa76f6
+          column_id: 2805666c-87fa-456b-93c4-54b947ceb0e7
+          containment: null
+          join_verified: null
+          method: null
+          rationale: 'Curated by FDE: 복합 PK의 일부라 LLM이 FK 후보로 보지 않음 — 불량률을 설비별로 보려면
+            필수'
+          use_in_join_paths: true
+          vector_distance: null
+        - column_attribute_id: 9331a887-79db-4c65-a75b-d8ae4dcbc82f
+          column_id: e2edc39c-74ff-4ef3-93c0-022fe7d5cc56
+          containment: 1.0
+          join_verified: true
+          method: value_confirmed
+          rationale: The FK values (C0001–C0028) match the candidate labeled Customer
+            Code (sample values C0001, C0002, …) so this column is the referenced
+            customer primary key.
+          use_in_join_paths: true
+          vector_distance: 0.4591886296414919
+        - column_attribute_id: d050fda4-ffb2-4245-84e9-2eb8000cee29
+          column_id: a6e31471-c13d-4454-a8e2-7f34774e7379
+          containment: 1.0
+          join_verified: true
+          method: value_confirmed
+          rationale: The FK sample values (e.g. 1L1M1, 2L3M2) exactly match the Equipment
+            Identifier column's sample values and description (alphanumeric equipment
+            IDs), so d050fda4 is the referenced PK.
+          use_in_join_paths: true
+          vector_distance: 0.49275315796120156
+        - column_attribute_id: d5f92199-dbaf-482d-a848-613bee062691
+          column_id: 5090f0bd-1c02-44aa-bf53-1352e035fa9e
+          containment: null
+          join_verified: null
+          method: extension_key
+          rationale: so_h_2023 has the same primary-key column name and identical
+            columns as erp.so_h and the name indicates it is a year-specific subset/partition
+            (2023) of the master sales-order header table, so each row describes the
+            same entity rows as erp.so_h.
+          use_in_join_paths: true
+          vector_distance: null
+        - column_attribute_id: f9fab117-b700-4fe5-9a78-b69fb59204b4
+          column_id: 4ee13a98-de8a-428b-8ea0-4195576811eb
+          containment: 1.0
+          join_verified: true
+          method: value_confirmed
+          rationale: Column f9fab117 describes an Item Code with the exact alphanumeric
+            pattern and sample values (FG-100, FG-210, etc.) that match the FK item_cd
+            values, so it is the referenced PK.
+          use_in_join_paths: true
+          vector_distance: 0.45902631591836474
+        - column_attribute_id: 006d23b5-d063-4015-8774-02a046ac57fc
+          column_id: c34624c6-b6f4-44ab-b3bc-30cf96f02cac
+          containment: null
+          join_verified: null
+          method: declared
+          rationale: null
+          use_in_join_paths: true
+          vector_distance: null
+        - column_attribute_id: d5f92199-dbaf-482d-a848-613bee062691
+          column_id: c25bc874-e33b-4669-be07-7ff9b05dcc5f
+          containment: null
+          join_verified: null
+          method: null
+          rationale: 'Curated by FDE: 레거시 so_h_2023과 후보가 갈려 미연결 — 세금계산서 → 수주 추적에 필요'
+          use_in_join_paths: true
+          vector_distance: null
+        - column_attribute_id: 9331a887-79db-4c65-a75b-d8ae4dcbc82f
+          column_id: 632b89b6-82fc-45ae-bf37-1cfb1c925678
+          containment: 1.0
+          join_verified: true
+          method: value_confirmed
+          rationale: cust_cd clearly represents a customer code and the candidate
+            9331a887-79db-4c65-a75b-d8ae4dcbc82f is 'Customer Code' with matching
+            alphanumeric samples (C0001, C0002, C0003…), which aligns with cust_cd
+            values (C0013, C0028, etc.).
+          use_in_join_paths: true
+          vector_distance: 0.45930540418659493
+        - column_attribute_id: f9fab117-b700-4fe5-9a78-b69fb59204b4
+          column_id: 34993af5-ed95-4702-8558-672732540b8e
+          containment: 1.0
+          join_verified: true
+          method: value_confirmed
+          rationale: The FK item_cd contains product codes like 'FG-100'/'FG-300'
+            which exactly match the Item Code candidate (samples FG-100, FG-150, FG-200,
+            FG-210, FG-300), so that column is the referenced PK.
+          use_in_join_paths: true
+          vector_distance: 0.45124724550436945
+        - column_attribute_id: f9fab117-b700-4fe5-9a78-b69fb59204b4
+          column_id: bc801559-1bea-4bb8-9531-131d8d2ca9d4
+          containment: 1.0
+          join_verified: true
+          method: value_confirmed
+          rationale: The FK values (FG-100, FG-150, FG-200, FG-300, FG-500) exactly
+            match the Item Code samples and pattern described for column f9fab117-b700-4fe5-9a78-b69fb59204b4,
+            so this is the referenced PK.
+          use_in_join_paths: true
+          vector_distance: 0.4408857049613497
+        - column_attribute_id: 77ca7399-e463-40a7-aed0-d81e6fc8365e
+          column_id: 2b8bc155-3531-45fc-aeb6-dd542043ca1b
+          containment: null
+          join_verified: null
+          method: declared
+          rationale: null
+          use_in_join_paths: true
+          vector_distance: null
+        sql_attributes:
+          bridge_table: []
+          manual:
+          - description: 고장(dt_reason='BRK') 정지 시간 합계, 시간 단위. 계획정비·기종변경은 제외.
+            id: 92c8cd1c-bd79-49e0-8113-f094edcc6140
+            name: 고장 정지시간 (Breakdown Hours)
+            sql: SELECT SUM(EXTRACT(EPOCH FROM (dt_log.dt_end - dt_log.dt_start)))
+              / 3600 FROM mes.dt_log WHERE dt_log.dt_reason = 'BRK'
+            sql_column_is:
+            - b1e724f6-154d-4fe8-97b8-819327dcbbfb
+            - eef1168f-144c-48b7-9701-3ac7d637a7e0
+            - 26067ac4-084c-44fe-8947-5adca4a3932a
+            term_id: bd49cc7e-846c-438b-843b-1692feaec171
+          - description: 수주금액 = 수량 x 단가 x (1 - 할인율), 취소 주문(status='X') 제외. 기간은 수주일(so_dt)
+              기준. '매출'과 다르다.
+            id: c59b0858-6aa9-4b60-92f9-e4a117db2b36
+            name: 수주금액 (Order Amount)
+            sql: SELECT SUM(so_d.qty * so_d.unit_prc * (1 - so_d.disc_rt)) FROM erp.so_d
+              JOIN erp.so_h ON so_d.so_no = so_h.so_no WHERE so_h.status <> 'X'
+            sql_column_is:
+            - e8b99151-8207-49fb-a741-6e6e7898cee3
+            - 5ae1f488-dbdc-4668-9a3c-80ffdd603ec5
+            - 0c7875ce-da63-4cb0-b46b-2beb094705f8
+            - c76c0c87-b9b7-4e03-a272-20555ce0fa52
+            - 427f805b-0ce7-4b04-bd99-60c50fc2343d
+            - e703c90d-5c50-41ac-bad2-f1daaf6a3bac
+            term_id: 5ea22ccd-3ded-4d28-84a2-554adbeae8cf
+          - description: 공정 불량률 = SUM(ng_qty) / SUM(good_qty + ng_qty), MES 실적 기준
+              (품질팀 공식). 비율의 평균이 아니라 합계의 비율로 계산한다.
+            id: 6ab9255c-2852-49f6-9958-78a738b73669
+            name: 공정 불량률 (Process Defect Rate)
+            sql: SELECT SUM(prod_rslt.ng_qty)::numeric / NULLIF(SUM(prod_rslt.good_qty
+              + prod_rslt.ng_qty), 0) FROM mes.prod_rslt
+            sql_column_is:
+            - 89e06e51-587d-4014-b8f2-ba13e2b3c4ee
+            - 6f09d648-61ef-4b82-918a-43c954fd93ec
+            term_id: 087133df-78a6-42b8-9175-ff570da49ca4
+          - description: 반품 공급가액(VAT 제외) 합계. 순매출 = 매출 - 반품금액. 기간은 반품일(rtn_dt) 기준.
+            id: 96a28922-b95d-4637-a098-fef6d9938989
+            name: 반품금액 (Return Amount)
+            sql: SELECT SUM(rtn.rtn_amt) FROM erp.rtn
+            sql_column_is:
+            - 86460b23-0818-4f56-b617-b5e0efeed79c
+            term_id: 27ccdc56-eb7b-4df0-8ded-ba3a244bb8ce
+          - description: '재무팀 공식 매출 = 세금계산서 공급가액(VAT 제외) 합계. 기간은 세금계산서일(inv_dt) 기준.
+              수주금액·VAT 포함 금액과 다르다. Official revenue: invoiced supply amount, VAT excluded.'
+            id: 1fb49dcb-0e47-4c4e-b2b5-4737b83e88de
+            name: 매출 (Revenue)
+            sql: SELECT SUM(inv_d.amt) FROM erp.inv_d JOIN erp.inv_h ON inv_d.inv_no
+              = inv_h.inv_no
+            sql_column_is:
+            - 2b8bc155-3531-45fc-aeb6-dd542043ca1b
+            - 841c597d-4de8-4aa5-8362-78aee04d9887
+            - 48fa32b4-77ae-44a3-a792-3f32e191f00e
+            term_id: 3790097b-d5ba-4a08-a56c-1563ae4f9e0a
+          sql: []
+          table: []
+        terms:
+        - columns_attributes:
+          - column_id: 3561f140-4aa7-4b35-bced-e37d9b8cbf0b
+            description: Date the customer record was registered in the system, in
+              YYYY-MM-DD format.
+            id: 1f449190-b88a-42a8-a9ea-50ce49bf93b8
+            name: Registration Date
+          - column_id: 11cf2a04-4e79-48c3-a151-c57d0f1263b7
+            description: Single-character flag ('Y' = active, 'N' = inactive) indicating
+              whether the customer is active.
+            id: 6df3fec3-5f85-4311-8501-3041b4151b79
+            name: Active Indicator
+          - column_id: dcbec4d6-9d28-4af6-92a9-3367589b028f
+            description: Unique alphanumeric identifier for a customer, used to associate
+              the customer with invoices and sales orders.
+            id: 9331a887-79db-4c65-a75b-d8ae4dcbc82f
+            name: Customer Code
+          - column_id: ea7c533d-46e5-4c99-a922-b8379c9ec2a8
+            description: Customer's recorded business name (e.g., 대성모터스), used for
+              display and identification in transactions.
+            id: c8cb4b60-9579-4515-b2de-351409efea62
+            name: Customer Name
+          - column_id: f40181b1-c82a-4f03-866d-ee3ff555fabc
+            description: 고객 그룹. 'OEM'=완성품 제조사, 'DST'=유통/대리점(distributor), 'GOV'=관공서·공공.
+            id: f9943adc-c979-4a40-9ce1-68e5eee2115d
+            name: Customer Group
+          description: A customer recorded in the system, including identifying code,
+            name, registration date, and active status.
+          generation_note: null
+          generation_status: generated
+          id: fe8fa4f1-ca4a-4127-9c81-a040c0261661
+          name: Customer
+          represents:
+          - ecb068c9-6dc7-46f5-9e47-7cbab9bcecaf
+        - columns_attributes:
+          - column_id: 97d98885-e0c2-46ea-a305-e261e7e23e85
+            description: Integer count of defects recorded for the inspection record,
+              with sample values like 1, 2, 3, 4.
+            id: 236981a9-590c-4aa2-a5dd-68955e8b2c49
+            name: Defect Quantity
+          - column_id: 12cb11b1-2a4d-40c7-9d34-a84cb856b22c
+            description: Unique integer identifier assigned to each recorded defect
+              for traceability.
+            id: accf0228-3ba5-490b-8997-45eead938471
+            name: Defect Identifier
+          - column_id: c282aef7-d5bb-4c89-8cab-13651013face
+            description: Date when the inspection occurred, recorded in YYYY-MM-DD
+              format.
+            id: f6fcbe73-90f5-4d00-8b26-b8175ada316a
+            name: Inspection Date
+          description: A recorded defect identified during inspection, including the
+            defect count and inspection date.
+          generation_note: null
+          generation_status: generated
+          id: 3e8124d8-3346-4048-98ff-44956c58b9a1
+          name: Defect
+          represents:
+          - 6d1c807b-fb13-4339-9620-9cb56c3fdd8e
+        - columns_attributes:
+          - column_id: 92fe4e6e-fbfb-416c-a773-c89d41493c89
+            description: Character-string code identifying a defect type, formatted
+              like 'D01', 'D02', etc., and referenced by defect records.
+            id: 006d23b5-d063-4015-8774-02a046ac57fc
+            name: Defect Code
+          - column_id: be338348-d8c2-4431-b126-5f70fc40015d
+            description: High-level category indicating a defect's group, with values
+              such as '전기', '기구', and '외관'.
+            id: 70cece03-eb37-4af1-adc4-6260cd04b11c
+            name: Defect Category
+          - column_id: f091785d-ddb5-4542-b996-b5154f9c5d40
+            description: Korean descriptive name of the specific defect (e.g., '권선
+              단선', '절연 불량'), used to label and identify defect types.
+            id: b3883721-716e-4e6e-b8e1-0e8605c80acc
+            name: defectNm
+          description: Lookup of defect types used to classify product/process defects,
+            including the defect code, Korean defect name, and high-level category.
+          generation_note: null
+          generation_status: generated
+          id: 9be30272-db37-4478-8ce2-2c4c399d1727
+          name: Defect Code
+          represents:
+          - 2a4c47b6-0db1-4184-933f-238d178185fe
+        - columns_attributes:
+          - column_id: eef1168f-144c-48b7-9701-3ac7d637a7e0
+            description: dt_end records the downtime interval end timestamp in format
+              YYYY-MM-DD HH:MM:SS with no time zone.
+            id: 03c0e4e6-0fc5-4d2c-b900-432367475c5d
+            name: Downtime End Timestamp
+          - column_id: 968c9a65-cc4c-4a4b-bb47-c3cd6ab99024
+            description: dt_id uniquely identifies each downtime interval record as
+              an integer identifier.
+            id: 2b5dcb3a-3254-4ad1-8066-d9096d6a0f19
+            name: Downtime Identifier
+          - column_id: b1e724f6-154d-4fe8-97b8-819327dcbbfb
+            description: dt_start records the downtime interval start timestamp in
+              format YYYY-MM-DD HH:MM:SS with no time zone.
+            id: e536d6b3-1839-47f5-935a-1a9f71d15934
+            name: Downtime Start Timestamp
+          - column_id: 26067ac4-084c-44fe-8947-5adca4a3932a
+            description: 설비 정지 사유 코드. 'PM'=계획정비, 'BRK'=고장(breakdown), 'CHG'=기종변경(changeover),
+              'MAT'=자재결품. '고장 정지'는 BRK만 해당한다.
+            id: fa466d4d-787c-4113-a7cb-2500e5481827
+            name: Downtime Reason Code
+          description: Record of a downtime interval with start/end timestamps and
+            a reason code.
+          generation_note: null
+          generation_status: generated
+          id: bd49cc7e-846c-438b-843b-1692feaec171
+          name: Downtime Log
+          represents:
+          - bcd672ba-5f08-46c2-a933-a79ca30276d8
+        - columns_attributes:
+          - column_id: c4389627-dcdc-4d97-ae21-5b51612207a6
+            description: 'Human-readable equipment name combining site, line/level,
+              equipment type, and instance number, for example ''평택 L1 권선기 #1''.'
+            id: 52f64ea0-a2af-41ed-bac3-8712a9156d84
+            name: Equipment Name
+          - column_id: 8274c2b5-9552-4190-83aa-e7b9111e2d85
+            description: Alphanumeric code identifying a production line, using values
+              like 'L1', 'L2', 'L3'.
+            id: ca177d59-f270-489a-8d4c-285c480dbfed
+            name: lineCd
+          - column_id: 3307de92-ec41-42e9-a1cd-1385bb0af8f2
+            description: Alphanumeric equipment identifier that uniquely identifies
+              each piece of equipment, used to link production logs and work orders;
+              formatted as strings like '1L1M1'.
+            id: d050fda4-ffb2-4245-84e9-2eb8000cee29
+            name: Equipment Identifier
+          - column_id: 8fe79640-6e04-4a7b-9603-32b3d325d086
+            description: Alphanumeric code identifying the plant where the equipment
+              is located, using values like 'P100' or 'P200'.
+            id: e857fd4c-204f-46fd-9098-0904af767cad
+            name: plantCd
+          description: Represents a piece of equipment including its unique identifier
+            and human-readable name.
+          generation_note: null
+          generation_status: generated
+          id: ba15b262-fa21-4244-9847-9b128cb2e823
+          name: Equipment
+          represents:
+          - f9f02843-4a3d-4fed-9f6a-e5c063a4848d
+        - columns_attributes:
+          - column_id: c25bc874-e33b-4669-be07-7ff9b05dcc5f
+            description: so_no is the alphanumeric sales order identifier (e.g., SO2500002)
+              that links the invoice to the originating sales order.
+            id: 3cc4f582-b1bd-4e49-971e-0b53b5811101
+            name: soNo
+          - column_id: 48fa32b4-77ae-44a3-a792-3f32e191f00e
+            description: inv_no uniquely identifies the invoice as a string (e.g.,
+              IV25000001) and links this invoice to its line items and any return
+              records.
+            id: 77ca7399-e463-40a7-aed0-d81e6fc8365e
+            name: Invoice Number
+          - column_id: 4f9f2292-b2ad-46ed-966f-6ae0b720bb51
+            description: inv_dt records the invoice issuance date in YYYY-MM-DD format.
+            id: 845fb7c7-8200-45d9-8ff1-f7f317815e53
+            name: Invoice Date
+          description: A commercial invoice issued to a customer that identifies the
+            invoice and records the issuance date.
+          generation_note: null
+          generation_status: generated
+          id: a13c02f2-3a50-4638-845a-48e7d216bddd
+          name: Invoice
+          represents:
+          - eb8f2855-dfd1-4507-850c-b6592fe06cc1
+        - columns_attributes:
+          - column_id: 646d80bb-9904-4fa9-8f14-a18383e05c82
+            description: 'Sequential smallint identifying the line''s position on
+              the invoice, represented as an integer (samples: 1, 2, 3, 4).'
+            id: 1cd9bcca-8f26-4a11-8335-6feff61d7275
+            name: Line Number
+          - column_id: 841c597d-4de8-4aa5-8362-78aee04d9887
+            description: 세금계산서 라인 공급가액(VAT 제외, KRW). 재무팀 공식 '매출'은 이 값의 합계다. Supply
+              amount excluding VAT; the official revenue measure.
+            id: 407aac95-2f0d-4d1f-bbaf-9dff189bad9c
+            name: Line Amount
+          - column_id: ed1da7c9-7fc9-4101-9980-30cf75344d03
+            description: 'Integer quantity of whole units on the invoice line, stored
+              as an integer (samples: 100, 10, 20, 200, 50).'
+            id: 859795a3-473c-4756-933d-3510d26e7606
+            name: Quantity
+          - column_id: 754d4ef6-6390-4443-a8e0-223f918aff21
+            description: Numeric VAT amount applied to the invoice line, stored as
+              numeric; in samples it equals 10% of the line's monetary amount.
+            id: a77fde44-7643-438c-a875-8d0460aad4b7
+            name: VAT Amount
+          description: A single line item on an invoice capturing the item position,
+            quantity, monetary amount, and applicable VAT for that line.
+          generation_note: null
+          generation_status: generated
+          id: 3790097b-d5ba-4a08-a56c-1563ae4f9e0a
+          name: Invoice Line
+          represents:
+          - 700692e2-569c-414c-a6dd-3dd209cc4289
+        - columns_attributes:
+          - column_id: 3ed5b711-e667-405e-9322-677534cb4151
+            description: Standard cost amount for the item stored as a numeric value
+              (e.g., 182000).
+            id: 37b4f53a-efda-4018-a08d-b5f40950ee0a
+            name: Standard Cost
+          - column_id: 2680111b-e62c-4b94-8a7b-9b42d81fc8cc
+            description: Product name and model description in Korean used to describe
+              each item (for example '서보모터 SM-100').
+            id: 43847799-1498-4700-90e7-b0cf263eb86a
+            name: Item Name
+          - column_id: df5b7e6c-550c-4c0e-8638-f8623d77e089
+            description: Code indicating the item's type or manufacturing category,
+              with values such as FG, RM, and SFG.
+            id: 483279c1-a4eb-44fb-a360-a204469b2dc4
+            name: itemType
+          - column_id: 752e6d8c-ba31-4f75-9088-45111eb6a36f
+            description: Unit-of-measure code for the item specifying measurement
+              units, using values like EA and KG.
+            id: 66c59e79-436b-42b8-a791-86bfb193c065
+            name: uom
+          - column_id: 294036e7-853e-4cde-84e1-1e14cb1f128a
+            description: Alphanumeric product code that uniquely identifies each item
+              and links inventory, returns, sales order lines, and work orders (e.g.,
+              FG-100).
+            id: f9fab117-b700-4fe5-9a78-b69fb59204b4
+            name: Item Code
+          description: Master record for each product or manufactured item, capturing
+            identifying code, name/description, and standard cost.
+          generation_note: null
+          generation_status: generated
+          id: ab2287e7-de9b-4426-bf24-079759be2fc1
+          name: Item
+          represents:
+          - f735de01-cc4f-4640-9a81-afab8be9eb54
+        - columns_attributes:
+          - column_id: cc17af69-0cd9-46b5-9914-d079fc07ffd6
+            description: Specifies the sequence number (small integer) of the line,
+              item, or production step within the work order.
+            id: 392615ae-96fc-4a68-bcb4-96650d973229
+            name: Sequence Number
+          - column_id: 89e06e51-587d-4014-b8f2-ba13e2b3c4ee
+            description: Integer count of good, acceptable units produced for this
+              work order line/step in this recorded result.
+            id: 86be2582-ffe4-435d-aee0-c3eb34e36177
+            name: Good Quantity
+          - column_id: 4751bf73-f440-4b11-a011-ad4c2e2893fe
+            description: The calendar date when this production result was recorded,
+              formatted as YYYY-MM-DD.
+            id: 92bb1b56-00dd-40af-9ad9-441f98e77e27
+            name: Result Date
+          - column_id: 6f09d648-61ef-4b82-918a-43c954fd93ec
+            description: MES 공정 불량 수량(NG). 공정 불량률의 공식 분자. QMS 검사 불량(defect_qty)보다
+              크다 (검사가 일부 불량을 놓치기 때문). Process NG quantity from MES.
+            id: ae516964-151d-4352-a6b7-66b522219a10
+            name: Nonconforming Quantity
+          - column_id: 2805666c-87fa-456b-93c4-54b947ceb0e7
+            description: Identifies the work order for which results were recorded,
+              using an alphanumeric identifier such as 'WO25000238'.
+            id: e9d23412-5713-4619-ac49-f1467134f877
+            name: Work Order Number
+          - column_id: 49bca5e3-517c-4a8b-bf06-9f24c8693520
+            description: Single-character code indicating the production shift, for
+              example 'D' (day) or 'N' (night).
+            id: ec24f9a9-958e-4a6d-8371-803f9ad3c947
+            name: Shift Code
+          description: Counts and context of produced units recorded for a specific
+            work order line/step (date and shift included).
+          generation_note: null
+          generation_status: generated
+          id: 087133df-78a6-42b8-9175-ff570da49ca4
+          name: Production Result
+          represents:
+          - 67349084-d184-433f-96d0-ab2a36dcd784
+        - columns_attributes:
+          - column_id: c1e13e68-b98d-4f53-9673-edc718090632
+            description: Two-letter country code (format like 'KR') that indicates
+              the country associated with the region.
+            id: 3d2eec01-7f9a-41f0-a4be-8cc75bd5a487
+            name: cntryCd
+          - column_id: 1fe6b35a-7bbb-441c-a4f6-b7690ad6ca79
+            description: Human-readable name of the geographic area provided in local
+              or English labels (e.g., '수도권', 'North America') for reporting and grouping.
+            id: 46d0c7c7-f365-4c25-a48b-58077f6545e8
+            name: Region Name
+          - column_id: 6e07eedb-4b86-43e5-a6bd-c9ce6c876ed9
+            description: Alphanumeric region identifier (format like 'R01') that uniquely
+              identifies a geographic area and links customers to their region.
+            id: 67f1780c-441e-41c0-8bef-9a1e9f5a4cd7
+            name: Region Code
+          description: Geographic region used for reporting and segmentation, identified
+            by a code and a human-readable name.
+          generation_note: null
+          generation_status: generated
+          id: eed6b714-49c8-4ab6-9aa8-f0e83fb0c730
+          name: Region
+          represents:
+          - 7b4665c3-0b1f-4ace-a598-a99a39ce9ce8
+        - columns_attributes:
+          - column_id: da6b228b-d1a0-4ba6-b57a-458d78aae524
+            description: 반품 사유 코드. 'DEF'=제품 불량, 'WRG'=오배송, 'LAT'=납기 지연.
+            id: 3756a6fb-9a58-4415-9688-1048dad3dc18
+            name: Return Reason Code
+          - column_id: 3046a09a-d93a-4046-ab77-4122c003e5be
+            description: Date the return transaction occurred, stored in YYYY-MM-DD
+              format.
+            id: 7d535b69-1ac1-4a06-9965-07be758026e3
+            name: Return Date
+          - column_id: cc5e9996-6888-4584-96a3-2fe4092c6bde
+            description: Integer count of units returned in the return transaction
+              (e.g., 1, 10, 2).
+            id: 917c3746-a440-43a5-bacb-bfc365e1fcbe
+            name: Quantity Returned
+          - column_id: 86460b23-0818-4f56-b617-b5e0efeed79c
+            description: Numeric monetary value of the return transaction, expressed
+              as a numeric amount (e.g., 167010).
+            id: 9cdaa83e-0dbb-48d0-bdca-443470bb2a8c
+            name: Return Amount
+          - column_id: 096fb969-1e43-48ed-8d19-ccf2065de2c9
+            description: Alphanumeric reference that uniquely identifies the return
+              transaction, formatted like 'RT2500001'.
+            id: b9e61404-a3e8-4010-8abc-19011ca2e523
+            name: Return Reference
+          description: A record representing a returned item transaction, capturing
+            the return reference, quantity returned, monetary amount, and date of
+            the return.
+          generation_note: null
+          generation_status: generated
+          id: 27ccdc56-eb7b-4df0-8ded-ba3a244bb8ce
+          name: Return Transaction
+          represents:
+          - d1d5de7a-bd6a-43ca-9364-bd0147e28742
+        - columns_attributes:
+          - column_id: a70c396b-6122-4a10-9858-6ab4d49b52eb
+            description: Date on which the sales order is recorded, expressed in YYYY-MM-DD
+              format.
+            id: 2f8e6ce4-2c30-4cae-b938-979d66cd63a2
+            name: Sales Order Date
+          - column_id: 5ae1f488-dbdc-4668-9a3c-80ffdd603ec5
+            description: '수주 상태 코드. ''O''=미출하(open), ''S''=출하(shipped), ''C''=마감(closed),
+              ''X''=취소(cancelled). 수주금액 집계 시 취소(''X'')는 제외한다. Order status: X means
+              cancelled.'
+            id: 508397e4-6897-4535-9b28-b43bb4970a2b
+            name: Sales Order Status
+          - column_id: 9c19d644-5c29-45f3-a384-f1b0b0cc560b
+            description: Three-letter currency code (e.g., KRW, USD) that specifies
+              the currency used for monetary amounts on the sales order.
+            id: 76878044-5d18-4df3-85b6-331432c4745a
+            name: Sales Order Currency
+          - column_id: 0c7875ce-da63-4cb0-b46b-2beb094705f8
+            description: Unique identifier for a sales order (e.g., SO2500001) that
+              links the order header to its order line items and replicated header
+              copies.
+            id: d5f92199-dbaf-482d-a848-613bee062691
+            name: Sales Order Number
+          description: Header-level information for a customer sales order (one record
+            per sales order).
+          generation_note: null
+          generation_status: generated
+          id: a330629e-b967-4d13-92b3-71d5d6f2c6ca
+          name: Sales Order
+          represents:
+          - 3bb32156-f303-4376-9450-e4955c6fe6e0
+        - columns_attributes:
+          - column_id: 2c56ef0f-4dec-4ce5-8aa7-9be8b4548677
+            description: The calendar date of the sales order, recorded in YYYY-MM-DD
+              format.
+            id: 0fc677bf-3179-4c22-bed2-3a735920f34b
+            name: Sales Order Date
+          - column_id: 8044135b-ec62-4757-acd2-20a0dd6faf3f
+            description: Single-character code indicating the sales order's current
+              status, using values such as 'C', 'S', 'X', or 'O'.
+            id: 4441a4f0-8733-4b7c-a0bb-b7064ccb3193
+            name: Sales Order Status Code
+          - column_id: c0182328-99cb-465d-8862-677d3a4f727d
+            description: Three-letter currency code specifying the order currency,
+              for example 'KRW' or 'USD'.
+            id: 6a83d688-96c2-4578-a020-3203348c56fc
+            name: Currency Code
+          description: Sales order header record (one row per sales order).
+          generation_note: null
+          generation_status: generated
+          id: 201ad8e4-d510-460a-a0b6-8316d6edbf48
+          name: Sales Order (hanbit_mfg.erp.so_h_2023)
+          represents:
+          - 7753d598-8c0a-48f2-9bf3-06d72f251b35
+        - columns_attributes:
+          - column_id: e8b99151-8207-49fb-a741-6e6e7898cee3
+            description: 'Specifies the integer quantity of units ordered on this
+              sales order line (examples: 100, 10, 20).'
+            id: 149601a1-f91f-4e86-a228-b92ff714f296
+            name: Quantity
+          - column_id: c76c0c87-b9b7-4e03-a272-20555ce0fa52
+            description: 'Records the line item''s unit price as a numeric value (examples:
+              479200, 146200), representing price per unit.'
+            id: 4ac3e402-2709-43c2-816c-873eb7001ff2
+            name: Unit Price
+          - column_id: 427f805b-0ce7-4b04-bd99-60c50fc2343d
+            description: Specifies the discount rate applied to the line, stored as
+              a numeric decimal fraction (e.g., 0.05 = 5%).
+            id: 959096d7-7024-489d-a63b-542206438825
+            name: Discount Rate
+          - column_id: 5b200f71-78d3-4f5b-ad2e-11a036cb72eb
+            description: 'Identifies the line item''s sequential position within the
+              sales order, recorded as a smallint (examples: 1, 2, 3).'
+            id: d15558f1-dd5e-49bf-ab5b-c6c09f1b6b6a
+            name: Line Number
+          description: A single line item on a sales order representing the quantity,
+            unit pricing, and discount for a product or service.
+          generation_note: null
+          generation_status: generated
+          id: 5ea22ccd-3ded-4d28-84a2-554adbeae8cf
+          name: Sales Order Line
+          represents:
+          - 42d66a00-cc4f-4153-9a76-c820c3a183d6
+        - columns_attributes:
+          - column_id: 3c458e84-5403-4a71-8d03-2c4d0cb53bf4
+            description: Alphanumeric text identifier for the work order, shown like
+              'WO25000001', used to link defects and other records to this work order.
+            id: 817ed84b-10f7-4ef2-8c82-7e983baa76f6
+            name: Work Order Number
+          - column_id: b7b7ca22-1efe-415b-8aa3-b494ef545dd9
+            description: Planned integer quantity to be produced or processed for
+              the work order, shown as values like 100 or 300.
+            id: abb2e415-c16b-41df-95e7-bc1660fc2e89
+            name: Planned Quantity
+          - column_id: 1acbc8a2-7b28-4e2e-b3b0-0f441e220d85
+            description: Scheduled end timestamp for the work order in format YYYY-MM-DD
+              HH:MM:SS recording planned completion date and time.
+            id: b02cfe91-1cb8-4ed2-838e-8006b3c63617
+            name: Scheduled End Date And Time
+          - column_id: 3603e122-4b7d-4eff-ac25-91a614847f74
+            description: Single-character status code indicating the work order's
+              current state, with values like 'D', 'P', and 'R'.
+            id: e064a40e-7257-4cc7-a4cd-d90d67c344fa
+            name: Work Order Status Code
+          - column_id: 5fbccba5-586f-4a26-a7d2-55e9c061c77f
+            description: Scheduled start timestamp for the work order in format YYYY-MM-DD
+              HH:MM:SS recording planned start date and time.
+            id: f16fdb8e-ac5f-465b-b8c0-1acec2ee79b6
+            name: Scheduled Start Date And Time
+          description: A record representing a scheduled work order that defines the
+            work to be performed, planned quantity, timing, and current status.
+          generation_note: null
+          generation_status: generated
+          id: 74fb5c7e-2147-41c4-8592-f16590b9b979
+          name: Work Order
+          represents:
+          - 86aad065-e10b-4434-a35e-dcdb72131c85
+      zones: []
+relationships:
+- name: customer_rgn_cd_to_region
+  from: customer
+  to: region
+  from_columns:
+  - rgn_cd
+  to_columns:
+  - region_code
+- name: work_order_eqp_id_to_equipment
+  from: work_order
+  to: equipment
+  from_columns:
+  - eqp_id
+  to_columns:
+  - equipment_identifier
+- name: defect_defect_cd_to_defect_code
+  from: defect
+  to: defect_code
+  from_columns:
+  - defect_cd
+  to_columns:
+  - defect_code
+- name: invoice_line_inv_no_to_invoice
+  from: invoice_line
+  to: invoice
+  from_columns:
+  - inv_no
+  to_columns:
+  - invoice_number
+- name: sales_order_line_so_no_to_sales_order
+  from: sales_order_line
+  to: sales_order
+  from_columns:
+  - so_no
+  to_columns:
+  - sales_order_number
+- name: defect_wo_no_to_work_order
+  from: defect
+  to: work_order
+  from_columns:
+  - wo_no
+  to_columns:
+  - work_order_number
+- name: return_transaction_inv_no_to_invoice
+  from: return_transaction
+  to: invoice
+  from_columns:
+  - inv_no
+  to_columns:
+  - invoice_number
+- name: sales_order_hanbit_mfg_erp_so_h_2023_cust_cd_to_customer
+  from: sales_order_hanbit_mfg_erp_so_h_2023
+  to: customer
+  from_columns:
+  - cust_cd
+  to_columns:
+  - customer_code
+- name: return_transaction_item_cd_to_item
+  from: return_transaction
+  to: item
+  from_columns:
+  - item_cd
+  to_columns:
+  - item_code
+- name: production_result_wo_no_to_work_order
+  from: production_result
+  to: work_order
+  from_columns:
+  - work_order_number
+  to_columns:
+  - work_order_number
+- name: sales_order_cust_cd_to_customer
+  from: sales_order
+  to: customer
+  from_columns:
+  - cust_cd
+  to_columns:
+  - customer_code
+- name: downtime_log_eqp_id_to_equipment
+  from: downtime_log
+  to: equipment
+  from_columns:
+  - eqp_id
+  to_columns:
+  - equipment_identifier
+- name: sales_order_hanbit_mfg_erp_so_h_2023_so_no_to_sales_order
+  from: sales_order_hanbit_mfg_erp_so_h_2023
+  to: sales_order
+  from_columns:
+  - so_no
+  to_columns:
+  - sales_order_number
+  cardinality: OneToOne
+- name: work_order_item_cd_to_item
+  from: work_order
+  to: item
+  from_columns:
+  - item_cd
+  to_columns:
+  - item_code
+- name: invoice_so_no_to_sales_order
+  from: invoice
+  to: sales_order
+  from_columns:
+  - so_no
+  to_columns:
+  - sales_order_number
+- name: invoice_cust_cd_to_customer
+  from: invoice
+  to: customer
+  from_columns:
+  - cust_cd
+  to_columns:
+  - customer_code
+- name: sales_order_line_item_cd_to_item
+  from: sales_order_line
+  to: item
+  from_columns:
+  - item_cd
+  to_columns:
+  - item_code
+- name: invoice_line_item_cd_to_item
+  from: invoice_line
+  to: item
+  from_columns:
+  - item_cd
+  to_columns:
+  - item_code

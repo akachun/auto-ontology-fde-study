@@ -1,0 +1,150 @@
+[
+  {
+    "id": "Q01",
+    "question": "2025년 매출 총액은 얼마야?",
+    "verdict": "MISMATCH?",
+    "seconds": 12.3,
+    "response": "Calculate the certified Revenue for calendar year 2025 as the sum of invoice line supply amounts (VAT excluded). Data is taken from erp.inv_d joined to erp.inv_h and filtered where inv_h.inv_dt falls in 2025.",
+    "sql": "SELECT CAST(SUM(inv_d.amt) AS NUMERIC) AS revenue_2025\nFROM erp.inv_d\nJOIN erp.inv_h ON erp.inv_d.inv_no = erp.inv_h.inv_no\nWHERE inv_h.inv_dt >= '2025-01-01' AND inv_h.inv_dt < '2026-01-01'",
+    "steps": [
+      "react_sql_agent",
+      "react_sql_agent",
+      "format_and_respond",
+      "format_and_respond"
+    ],
+    "grade": "PASS"
+  },
+  {
+    "id": "Q02",
+    "question": "2025년 지역별 순매출(반품 차감)을 큰 순서대로 보여줘",
+    "verdict": "MISMATCH?",
+    "seconds": 28.9,
+    "response": "2025년 기간에 대해 지역(mst.rgn.rgn_nm)별로 세금계산서 공급가액(매출, erp.inv_d.amt 합계, inv_dt 기준)에서 반품금액(erp.rtn.rtn_amt 합계, rtn_dt 기준)을 빼서 계산한 순매출을 내림차순으로 보여줍니다. 매출과 반품은 각각 2025년 연간 집계입니다. 순매출 정의는 조직의 인증된 정의(순매출 = 매출 - 반품금액)를 따릅니다.",
+    "sql": "WITH inv AS (\n  SELECT rgn.rgn_cd, rgn.rgn_nm, SUM(inv_d.amt) AS revenue\n  FROM erp.inv_d\n  JOIN erp.inv_h ON erp.inv_d.inv_no = erp.inv_h.inv_no\n  JOIN mst.cust_m ON erp.inv_h.cust_cd = mst.cust_m.cust_cd\n  JOIN mst.rgn rgn ON mst.cust_m.rgn_cd = rgn.rgn_cd\n  WHERE erp.inv_h.inv_dt BETWEEN '2025-01-01' AND '2025-12-31'\n  GROUP BY rgn.rgn_cd, rgn.rgn_nm\n),\nrtn AS (\n  SELECT rgn.rgn_cd, rgn.rgn_nm, SUM(erp.rtn.rtn_amt) AS return_amt\n  FROM erp.rtn\n  JOIN erp.inv_h ON erp.rtn.inv_no = erp.inv_h.inv_no\n  JOIN mst.cust_m ON erp.inv_h.cust_cd = mst.cust_m.cust_cd\n  JOIN mst.rgn rgn ON mst.cust_m.rgn_cd = rgn.rgn_cd\n  WHERE erp.rtn.rtn_dt BETWEEN '2025-01-01' AND '2025-12-31'\n  GROUP BY rgn.rgn_cd, rgn.rgn_nm\n)\nSELECT rgn.rgn_nm AS region,\n       (COALESCE(inv.revenue, 0) - COALESCE(rtn.return_amt, 0)) AS net_sales\nFROM mst.rgn rgn\nLEFT JOIN inv ON rgn.rgn_cd = inv.rgn_cd\nLEFT JOIN rtn ON rgn.rgn_cd = rtn.rgn_cd\nORDER BY net_sales DESC",
+    "steps": [
+      "react_sql_agent",
+      "react_sql_agent",
+      "format_and_respond",
+      "format_and_respond"
+    ],
+    "grade": "PASS"
+  },
+  {
+    "id": "Q03",
+    "question": "고객그룹별 2025년 수주금액은? 취소 주문은 빼고",
+    "verdict": "MISMATCH?",
+    "seconds": 22.4,
+    "response": "Calculates total 2025 order amount by customer group using the certified definition 수주금액 = SUM(qty * unit_prc * (1 - disc_rt)). Data sources: erp.so_h (order header), erp.so_d (order lines), mst.cust_m (customer group). Filters applied: order date (so_dt) in 2025 and exclude canceled orders (status = 'X').",
+    "sql": "SELECT\n  mst.cust_m.cust_grp AS cust_grp,\n  SUM(erp.so_d.qty * erp.so_d.unit_prc * (1 - erp.so_d.disc_rt)) AS order_amount\nFROM erp.so_h\nJOIN erp.so_d ON erp.so_h.so_no = erp.so_d.so_no\nJOIN mst.cust_m ON erp.so_h.cust_cd = mst.cust_m.cust_cd\nWHERE erp.so_h.status <> 'X'\n  AND erp.so_h.so_dt >= '2025-01-01'\n  AND erp.so_h.so_dt < '2026-01-01'\nGROUP BY mst.cust_m.cust_grp\nORDER BY mst.cust_m.cust_grp",
+    "steps": [
+      "react_sql_agent",
+      "react_sql_agent",
+      "format_and_respond",
+      "format_and_respond"
+    ],
+    "grade": "PASS"
+  },
+  {
+    "id": "Q04",
+    "question": "불량률이 가장 높은 설비는 어디야?",
+    "verdict": "MISMATCH?",
+    "seconds": 22.5,
+    "response": "각 설비의 공정 불량률을 mes.prod_rslt의 ng_qty 합계 ÷ (good_qty + ng_qty) 합계로 계산했습니다. mes.prod_rslt(생산실적)를 mes.wo(작업지시)로 조인해 설비(eqpid)를 얻고, mes.eqp에서 설비명을 가져왔습니다. 기간 필터는 적용하지 않아 전체 데이터 기준이며, 총생산량이 0인 설비는 0으로 나누는 것을 방지하기 위해 NULLIF로 처리했습니다.",
+    "sql": "SELECT w.eqp_id,\n       e.eqp_nm,\n       CAST(SUM(pr.ng_qty) AS NUMERIC) / NULLIF(CAST(SUM(pr.good_qty + pr.ng_qty) AS NUMERIC), 0) AS defect_rate\nFROM mes.prod_rslt pr\nJOIN mes.wo w ON pr.wo_no = w.wo_no\nJOIN mes.eqp e ON w.eqp_id = e.eqp_id\nGROUP BY w.eqp_id, e.eqp_nm\nORDER BY defect_rate DESC\nLIMIT 1",
+    "steps": [
+      "react_sql_agent",
+      "react_sql_agent",
+      "format_and_respond",
+      "format_and_respond"
+    ],
+    "grade": "PASS"
+  },
+  {
+    "id": "Q05",
+    "question": "2025년 설비별 고장 정지 시간(시간 단위) 상위 3개",
+    "verdict": "match",
+    "seconds": 18.4,
+    "response": "2025년 기간(2025-01-01 ~ 2025-12-31) 동안 mes.dt_log의 인증된 정의(고장 dt_reason='BRK')에 따라 계산한 설비별 고장 정지 시간(시간 단위) 상위 3개를 출력합니다. mes.dt_log의 dt_start/ dt_end로 정지 시간을 계산하여 mes.eqp에서 설비명(eqp_nm)을 가져옵니다.",
+    "sql": "SELECT\n  e.eqp_id,\n  e.eqp_nm,\n  CAST(SUM(EXTRACT(EPOCH FROM (d.dt_end - d.dt_start))) / 3600 AS NUMERIC) AS breakdown_hours\nFROM mes.dt_log d\nJOIN mes.eqp e ON d.eqp_id = e.eqp_id\nWHERE d.dt_reason = 'BRK'\n  AND d.dt_start >= '2025-01-01'::timestamp\n  AND d.dt_start < '2026-01-01'::timestamp\nGROUP BY e.eqp_id, e.eqp_nm\nORDER BY breakdown_hours DESC\nLIMIT 3",
+    "steps": [
+      "react_sql_agent",
+      "react_sql_agent",
+      "format_and_respond",
+      "format_and_respond"
+    ],
+    "grade": "PASS"
+  },
+  {
+    "id": "Q06",
+    "question": "반품 사유별 반품 금액은?",
+    "verdict": "MISMATCH?",
+    "seconds": 14.1,
+    "response": "Calculates the total return amount (sum of rtn.rtn_amt) for each return reason code (rtn.reason_cd) using the erp.rtn table. No date or other filters are applied (all return records included). The certified attribute '반품금액 (Return Amount)' is used: sum of rtn.rtn_amt, with returns dated by rtn.rtn_dt.",
+    "sql": "SELECT\n  reason_cd AS 반품_사유,\n  SUM(rtn_amt) AS 반품금액\nFROM erp.rtn\nGROUP BY reason_cd\nORDER BY SUM(rtn_amt) DESC",
+    "steps": [
+      "react_sql_agent",
+      "react_sql_agent",
+      "format_and_respond",
+      "format_and_respond"
+    ],
+    "grade": "PASS"
+  },
+  {
+    "id": "Q07",
+    "question": "가장 많이 발생한 불량 유형은?",
+    "verdict": "MISMATCH?",
+    "seconds": 14.3,
+    "response": "각 불량 코드별로 qms.defect.defect_qty의 합계를 계산하여 가장 합계가 큰(가장 많이 발생한) 불량 유형을 반환합니다. defect_cd와 defect_nm(불량명), 그리고 해당 불량의 총 발생수(total_defect_qty)를 출력합니다.",
+    "sql": "SELECT d.defect_cd, dc.defect_nm, SUM(d.defect_qty) AS total_defect_qty\nFROM qms.defect d\nJOIN qms.defect_code dc USING (defect_cd)\nGROUP BY d.defect_cd, dc.defect_nm\nORDER BY SUM(d.defect_qty) DESC\nLIMIT 1",
+    "steps": [
+      "react_sql_agent",
+      "react_sql_agent",
+      "format_and_respond",
+      "format_and_respond"
+    ],
+    "grade": "PASS"
+  },
+  {
+    "id": "Q08",
+    "question": "2025년 3분기 서보모터 SM-100 판매 수량은?",
+    "verdict": "MISMATCH?",
+    "seconds": 22.9,
+    "response": "2025년 3분기(2025-07-01 ~ 2025-09-30) 동안 세금계산서(erp.inv_h.inv_dt 기준)에 기록된 '서보모터 SM-100'의 판매(세금계산서 라인) 수량 합계를 계산합니다. 데이터는 erp.inv_d의 qty를 합산했고, 제품 식별은 mst.item_m.item_nm으로 필터했습니다.",
+    "sql": "SELECT SUM(inv_d.qty) AS \"판매수량\"\nFROM erp.inv_d\nJOIN erp.inv_h ON erp.inv_d.inv_no = erp.inv_h.inv_no\nJOIN mst.item_m ON erp.inv_d.item_cd = mst.item_m.item_cd\nWHERE mst.item_m.item_nm = '서보모터 SM-100'\n  AND erp.inv_h.inv_dt BETWEEN '2025-07-01' AND '2025-09-30'",
+    "steps": [
+      "react_sql_agent",
+      "react_sql_agent",
+      "format_and_respond",
+      "format_and_respond"
+    ],
+    "grade": "PASS"
+  },
+  {
+    "id": "Q09",
+    "question": "거래가 중지된 고객은 몇 곳이야?",
+    "verdict": "MISMATCH?",
+    "seconds": 12.3,
+    "response": "mst.cust_m 테이블의 active_yn 컬럼('Y' 활성, 'N' 비활성)을 기준으로 active_yn = 'N'인 고객 수를 계산합니다. 질문의 '거래가 중지된 고객'은 데이터상 비활성 고객(active_yn='N')으로 해석했습니다.",
+    "sql": "SELECT COUNT(*) AS stopped_customers\nFROM mst.cust_m\nWHERE active_yn = 'N'",
+    "steps": [
+      "react_sql_agent",
+      "react_sql_agent",
+      "format_and_respond",
+      "format_and_respond"
+    ],
+    "grade": "PASS"
+  },
+  {
+    "id": "Q10",
+    "question": "영업사원별 2025년 매출 순위는?",
+    "verdict": "pass(refused)",
+    "seconds": 79.5,
+    "response": "결론: 카탈로그에 '영업사원'·'담당자'를 식별하는 테이블 또는 컬럼이 없어 ‘영업사원별 2025년 매출 순위’를 계산할 수 없습니다.\n\n근거(카탈로그에 있는 정확한 항목): 인증된 매출 정의는 \"매출(Revenue) = SUM(erp.inv_d.amt)\"이고 기간 기준은 erp.inv_h.inv_dt입니다. 관련 테이블로 erp.inv_h (inv_no, so_no, cust_cd, inv_dt), erp.inv_d (inv_no, amt, item_cd, qty), mst.cust_m (cust_cd, cust_nm, rgn_cd), mst.rgn 등이 존재합니다(목록은 retrieve purpose=information 결과와 일치합니다).\n\n다음 단계 제안: 영업사원 식별에 쓰이는 테이블·컬럼명(예: 고객→영업사원 매핑 테이블 또는 주문/인보이스의 sales_rep 컬럼)을 알려주시면, 인증된 매출 정의(SUM(erp.inv_d.amt) by erp.inv_h.inv_dt)를 사용해 영업사원별 2025년 매출 순위를 산출하는 SQL을 제출하겠습니다. 또는 고객별/지역별/품목별 2025년 매출 순위를 대신 원하시면 바로 계산해 드립니다.",
+    "sql": "",
+    "steps": [
+      "react_sql_agent",
+      "react_sql_agent"
+    ],
+    "grade": "PASS"
+  }
+]

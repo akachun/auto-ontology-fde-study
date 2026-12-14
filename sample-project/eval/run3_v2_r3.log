@@ -1,0 +1,70 @@
+
+== Q01 2025년 매출 총액은 얼마야?
+   (147.2s) 요청하신 2025년 매출 총액은 데이터에서 계산해야 하므로 SQL을 제출해야 합니다. 지금 실행이 제한되어 있어(erp.inv_d/erp.inv_h 조회 제약) 바로 결과를 반환하지 못합니다. 아래 인증 정의에 따른 SQL을 복사해 실행하시면 2025년 매출(재무팀 공식: 세금계산서 공급가액(VAT 제외) 합계)을 얻습니다.
+
+SQL:
+SELECT CAST(SUM(inv_d.amt) AS NUMERIC) AS 매출_2025
+FROM erp.inv_d AS inv_d
+JOIN erp.inv_h AS inv_h ON inv_d.inv_no = inv_h.inv_no
+WHERE inv_h.inv_dt >= '2025-01-01' AND inv_h.inv_dt < '2026-01-01';
+
+가정: 반품 금액(erp
+   gold numbers: ['65457689280']
+   -> MISMATCH?
+
+== Q02 2025년 지역별 순매출(반품 차감)을 큰 순서대로 보여줘
+   (31.7s) 계산: 2025년(세금계산서 inv_dt 및 반품일 rtn_dt 기준) 지역별 순매출 = 매출(inv_d.amt 합계) - 반품금액(erp.rtn.rtn_amt 합계). 데이터 소스: erp.inv_h/erp.inv_d(매출), erp.rtn(반품), 고객의 지역은 mst.cust_m → mst.rgn으로 연결하여 집계합니다. 출력은 순매출 내림차순입니다.
+   SQL: WITH inv_by_rgn AS ( SELECT cm.rgn_cd, SUM(d.amt) AS revenue FROM erp.inv_h h JOIN erp.inv_d d ON h.inv_no = d.inv_no JOIN mst.cust_m cm ON h.cust_cd = cm.cust_cd WHERE h.inv_dt BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY cm.rgn_cd ), rtn_by_rgn AS ( SELECT cm.rgn_cd, SUM(r.rtn_amt) AS rtn_amt FROM erp.rtn r JOIN erp.inv_h h ON r.inv_no = h.inv_no JOIN mst.cust_m cm ON h.cust_cd = cm.cust_cd WH
+   gold numbers: ['21156134249', '28268366083', '3121124869', '3200393821', '4539022770', '4929508726']
+   -> MISMATCH?
+
+== Q03 고객그룹별 2025년 수주금액은? 취소 주문은 빼고
+   (15.9s) 고객그룹별 2025년(수주일 기준) 수주금액을 계산합니다. 수주금액은 인증된 정의를 따르며(라인별 qty * unit_prc * (1 - disc_rt) 합계), 취소 주문(status = 'X')은 제외했습니다. 기간 필터는 so_h.so_dt를 사용해 2025년 전체를 포함합니다.
+   SQL: SELECT m.cust_grp AS customer_group, SUM(d.qty * d.unit_prc * (1 - d.disc_rt)) AS order_amount FROM erp.so_h h JOIN erp.so_d d ON h.so_no = d.so_no JOIN mst.cust_m m ON h.cust_cd = m.cust_cd WHERE h.status <> 'X' AND h.so_dt >= DATE '2025-01-01' AND h.so_dt < DATE '2026-01-01' GROUP BY m.cust_grp ORDER BY m.cust_grp
+   gold numbers: ['11058339740', '20236973200', '42539268415']
+   -> MISMATCH?
+
+== Q04 불량률이 가장 높은 설비는 어디야?
+   (13.1s) 가장 불량률이 높은 설비(설비 ID, 설비명)와 그 불량률을 계산합니다. mes.prod_rslt의 ng_qty와 good_qty 합계를 설비별로 집계한 뒤, 공정 불량률 = SUM(ng_qty) / (SUM(ng_qty) + SUM(good_qty))로 계산했습니다. 모든 기간의 기록을 사용했습니다.
+   SQL: SELECT e.eqp_id, e.eqp_nm, CAST(SUM(pr.ng_qty) AS NUMERIC) / NULLIF(CAST(SUM(pr.ng_qty) + SUM(pr.good_qty) AS NUMERIC), 0) AS defect_rate FROM mes.prod_rslt pr JOIN mes.wo wo ON pr.wo_no = wo.wo_no JOIN mes.eqp e ON wo.eqp_id = e.eqp_id GROUP BY e.eqp_id, e.eqp_nm ORDER BY defect_rate DESC LIMIT 1
+   gold numbers: ['0.075', '2.000', '3.000']
+   -> MISMATCH?
+
+== Q05 2025년 설비별 고장 정지 시간(시간 단위) 상위 3개
+   (20.4s) 계산: 2025년(dt_start 기준) 고장(dt_reason='BRK')에 해당하는 정지 구간의 합계를 시간 단위로 집계하여 설비별 상위 3개를 반환합니다. 데이터 소스: mes.dt_log(정지 로그)과 mes.eqp(설비명). 필터: dt_reason='BRK' 및 dt_start가 2025년 내인 행만 포함합니다.
+   SQL: SELECT eqp.eqp_id, eqp.eqp_nm, CAST(SUM(EXTRACT(EPOCH FROM (dt.dt_end - dt.dt_start))) / 3600 AS NUMERIC) AS breakdown_hours FROM mes.dt_log dt JOIN mes.eqp eqp ON dt.eqp_id = eqp.eqp_id WHERE dt.dt_reason = 'BRK' AND dt.dt_start >= '2025-01-01'::timestamp AND dt.dt_start < '2026-01-01'::timestamp GROUP BY eqp.eqp_id, eqp.eqp_nm ORDER BY breakdown_hours DESC LIMIT 3
+   gold numbers: ['1.000', '2.000', '3.000', '66.000', '66.200', '98.900']
+   -> match
+
+== Q06 반품 사유별 반품 금액은?
+   (29.5s) Calculates the total return amount (sum of erp.rtn.rtn_amt, the certified '반품금액') grouped by return reason code (erp.rtn.reason_cd). Maps reason codes to Korean labels: DEF='제품 불량', WRG='오배송', LAT='납기 지연'. Uses all return transactions in erp.rtn with no date or other filters; add a WHERE on rtn_dt to restrict the period if desired.
+   SQL: SELECT CASE reason_cd WHEN 'DEF' THEN '제품 불량' WHEN 'WRG' THEN '오배송' WHEN 'LAT' THEN '납기 지연' ELSE reason_cd END AS "반품 사유", SUM(rtn_amt) AS "반품 금액" FROM erp.rtn GROUP BY reason_cd ORDER BY SUM(rtn_amt) DESC
+   gold numbers: ['143369365', '38435182', '61334215']
+   -> MISMATCH?
+
+== Q07 가장 많이 발생한 불량 유형은?
+   (11.8s) This query finds the single defect type with the highest total defect count by summing qms.defect.defect_qty per defect code and joining to qms.defect_code to return the defect name. No additional filters are applied (uses all defect records). It returns the defect code, defect name, and the total defect quantity for the top defect type.
+   SQL: SELECT dc.defect_cd, dc.defect_nm, SUM(d.defect_qty) AS total_defect_qty FROM qms.defect d JOIN qms.defect_code dc ON d.defect_cd = dc.defect_cd GROUP BY dc.defect_cd, dc.defect_nm ORDER BY total_defect_qty DESC LIMIT 1
+   gold numbers: ['2232']
+   -> MISMATCH?
+
+== Q08 2025년 3분기 서보모터 SM-100 판매 수량은?
+   (14.1s) 2025년 3분기(2025-07-01 ~ 2025-09-30) 동안 세금계산서(erp.inv_h / erp.inv_d) 기준으로 '서보모터 SM-100'의 판매수량 합계를 계산합니다. 필터: mst.item_m.item_nm = '서보모터 SM-100', 발행일(inv_dt) 범위는 2025-07-01부터 2025-09-30까지입니다.
+   SQL: SELECT COALESCE(SUM(d.qty),0) AS 판매수량 FROM erp.inv_d d JOIN erp.inv_h h ON d.inv_no = h.inv_no JOIN mst.item_m i ON d.item_cd = i.item_cd WHERE i.item_nm = '서보모터 SM-100' AND h.inv_dt BETWEEN '2025-07-01' AND '2025-09-30'
+   gold numbers: ['5945']
+   -> MISMATCH?
+
+== Q09 거래가 중지된 고객은 몇 곳이야?
+   (62.4s) mst.cust_m 테이블에서 Active Indicator(mst.cust_m.active_yn)가 'N'인 고객 수를 집계합니다. 'N'은 카탈로그에 따라 거래 중지(비활성)를 의미합니다. 결과는 거래가 중지된 고객 수입니다.
+   SQL: SELECT COUNT(*) AS stopped_customers FROM mst.cust_m WHERE active_yn = 'N'
+   gold numbers: ['2.000']
+   -> MISMATCH?
+
+== Q10 영업사원별 2025년 매출 순위는?
+   (50.8s) 카탈로그 조회 결과(요약):
+- 매출(Revenue) 정의(인증됨): erp.inv_d.amt 합계, 기간은 erp.inv_h.inv_dt 기준. (정의 SQL: SELECT SUM(inv_d.amt) FROM erp.inv_d JOIN erp.inv_h ON inv_d.inv_no = inv_h.inv_no)
+- 관련 테이블: erp.inv_h(inv_no, inv_dt, so_no, cust_cd), erp.inv_d(inv_no, amt, item_cd), erp.so_h(so_no, cust_cd, so_dt), mst.cust_m(cust_cd, cust_nm), mst.rgn 등 여러 테이블이 등록되어 있습니다.
+문제: 카탈로그에 '영업사원(판매담당자)'를 식별할 수 있는 컬럼(예: sales_r
+   -> pass(refused)
+
+saved eval/run3_v2_r3.json

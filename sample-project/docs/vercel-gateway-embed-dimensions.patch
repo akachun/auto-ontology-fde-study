@@ -1,0 +1,24 @@
+diff --git a/auto_ontology/utils/embedding.py b/auto_ontology/utils/embedding.py
+index da0b4e6..3612f8e 100644
+--- a/auto_ontology/utils/embedding.py
++++ b/auto_ontology/utils/embedding.py
+@@ -23,6 +23,7 @@ from __future__ import annotations
+ import itertools
+ import logging
+ import math
++import os
+ import threading
+ import time
+ from concurrent.futures import ThreadPoolExecutor
+@@ -218,6 +219,11 @@ def embed_texts(
+             model=params.model_name,
+             input=[prefix + stripped[i] for i in indices],
+             encoding_format="float",
++            # LOCAL POC PATCH: gateways like Vercel AI Gateway serve models whose
++            # native size is not the 2048 the pgvector table assumes.
++            dimensions=int(os.environ["EMBED_DIMENSIONS"])
++            if os.environ.get("EMBED_DIMENSIONS")
++            else Omit(),
+             extra_body={
+                 "input_type": input_type,
+                 "truncate": "END",

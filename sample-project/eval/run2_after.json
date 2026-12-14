@@ -1,0 +1,152 @@
+[
+  {
+    "id": "Q01",
+    "question": "2025년 매출 총액은 얼마야?",
+    "verdict": "MISMATCH?",
+    "seconds": 14.9,
+    "response": "2025년 매출 총액(재무팀 공식 정의: 세금계산서 공급가액, VAT 제외)의 합계를 계산합니다. erp.inv_d.amt를 erp.inv_h와 조인해 inv_h.inv_dt가 2025년인 행만 포함해 합산합니다. 매출은 반품을 차감하지 않습니다; 순매출이 필요하면 알려주세요.",
+    "sql": "SELECT CAST(SUM(inv_d.amt) AS NUMERIC) AS total_revenue_2025\nFROM erp.inv_d\nJOIN erp.inv_h ON erp.inv_d.inv_no = erp.inv_h.inv_no\nWHERE erp.inv_h.inv_dt >= '2025-01-01' AND erp.inv_h.inv_dt < '2026-01-01'",
+    "steps": [
+      "react_sql_agent",
+      "react_sql_agent",
+      "format_and_respond",
+      "format_and_respond"
+    ],
+    "grade": "PASS"
+  },
+  {
+    "id": "Q02",
+    "question": "2025년 지역별 순매출(반품 차감)을 큰 순서대로 보여줘",
+    "verdict": "MISMATCH?",
+    "seconds": 26.6,
+    "response": "This query returns 2025 net sales (순매출 = certified 매출 from invoice lines minus certified 반품금액 from returns) aggregated by region (mst.rgn.rgn_nm) and ordered by net sales descending. Period filters: invoices by inv_dt and returns by rtn_dt within 2025. Assumption: customers (mst.cust_m) link invoices/returns to regions via cust_cd → rgn_cd.",
+    "sql": "SELECT\n  rg.rgn_nm AS region,\n  CAST(COALESCE(inv.revenue, 0) - COALESCE(rtn.returns, 0) AS NUMERIC) AS \"순매출\"\nFROM mst.rgn rg\nLEFT JOIN (\n  SELECT cm.rgn_cd, SUM(d.amt) AS revenue\n  FROM erp.inv_d d\n  JOIN erp.inv_h h ON d.inv_no = h.inv_no\n  JOIN mst.cust_m cm ON h.cust_cd = cm.cust_cd\n  WHERE h.inv_dt BETWEEN '2025-01-01' AND '2025-12-31'\n  GROUP BY cm.rgn_cd\n) inv ON inv.rgn_cd = rg.rgn_cd\nLEFT JOIN (\n  SELECT cm.rgn_cd, SUM(r.rtn_amt) AS returns\n  FROM erp.rtn r\n  JOIN erp.inv_h h ON r.inv_no = h.inv_no\n  JOIN mst.cust_m cm ON h.cust_cd = cm.cust_cd\n  WHERE r.rtn_dt BETWEEN '2025-01-01' AND '2025-12-31'\n  GROUP BY cm.rgn_cd\n) rtn ON rtn.rgn_cd = rg.rgn_cd\nORDER BY \"순매출\" DESC",
+    "steps": [
+      "react_sql_agent",
+      "react_sql_agent",
+      "format_and_respond",
+      "format_and_respond"
+    ],
+    "grade": "PASS"
+  },
+  {
+    "id": "Q03",
+    "question": "고객그룹별 2025년 수주금액은? 취소 주문은 빼고",
+    "verdict": "MISMATCH?",
+    "seconds": 16.1,
+    "response": "고객그룹별 2025년 수주금액을 계산합니다. 수식은 인증된 '수주금액' 정의(각 주문행의 qty * unit_prc * (1 - disc_rt))를 합산하며, 주문 상태(status)='X'인 취소 주문은 제외합니다. 기간 필터는 so_h.so_dt 기준으로 2025년 전체입니다.",
+    "sql": "SELECT\n  mst.cust_m.cust_grp AS cust_grp,\n  CAST(SUM(erp.so_d.qty * erp.so_d.unit_prc * (1 - erp.so_d.disc_rt)) AS NUMERIC) AS \"수주금액\"\nFROM erp.so_h\nJOIN erp.so_d ON erp.so_h.so_no = erp.so_d.so_no\nJOIN mst.cust_m ON erp.so_h.cust_cd = mst.cust_m.cust_cd\nWHERE erp.so_h.status <> 'X'\n  AND erp.so_h.so_dt >= DATE '2025-01-01'\n  AND erp.so_h.so_dt < DATE '2026-01-01'\nGROUP BY mst.cust_m.cust_grp\nORDER BY mst.cust_m.cust_grp",
+    "steps": [
+      "react_sql_agent",
+      "react_sql_agent",
+      "format_and_respond",
+      "format_and_respond"
+    ],
+    "grade": "PASS"
+  },
+  {
+    "id": "Q04",
+    "question": "불량률이 가장 높은 설비는 어디야?",
+    "verdict": "MISMATCH?",
+    "seconds": 175.3,
+    "response": "I couldn't write a query that answers this question from the data I could find. Try rephrasing it, or name the table or measure you mean.",
+    "sql": "",
+    "steps": [
+      "react_sql_agent",
+      "react_sql_agent",
+      "unconstructable_sql_response",
+      "unconstructable_sql_response"
+    ],
+    "grade": "FAIL (no SQL)"
+  },
+  {
+    "id": "Q05",
+    "question": "2025년 설비별 고장 정지 시간(시간 단위) 상위 3개",
+    "verdict": "match",
+    "seconds": 16.7,
+    "response": "2025년 한 해(dt_start 기준) 동안 dt_log에서 장애 사유(dt_reason='BRK')로 기록된 정지 구간의 경과 시간을 합산하여 시간 단위로 계산했습니다. mes.dt_log를 mes.eqp와 조인해 설비 ID와 설비명을 함께 표시하며, 총 정지시간이 큰 순으로 상위 3개 설비를 반환합니다. 선택: 기간은 dt_start 기준으로 2025년 전체('2025-01-01' 이상, '2026-01-01' 미만)로 정했습니다.",
+    "sql": "SELECT\n  eqp.eqp_id,\n  eqp.eqp_nm,\n  SUM(EXTRACT(EPOCH FROM (dt.dt_end - dt.dt_start))) / 3600 AS breakdown_hours\nFROM mes.dt_log dt\nJOIN mes.eqp eqp ON dt.eqp_id = eqp.eqp_id\nWHERE dt.dt_reason = 'BRK'\n  AND dt.dt_start >= TIMESTAMP '2025-01-01 00:00:00'\n  AND dt.dt_start < TIMESTAMP '2026-01-01 00:00:00'\nGROUP BY eqp.eqp_id, eqp.eqp_nm\nORDER BY breakdown_hours DESC\nLIMIT 3",
+    "steps": [
+      "react_sql_agent",
+      "react_sql_agent",
+      "format_and_respond",
+      "format_and_respond"
+    ],
+    "grade": "PASS"
+  },
+  {
+    "id": "Q06",
+    "question": "반품 사유별 반품 금액은?",
+    "verdict": "MISMATCH?",
+    "seconds": 22.8,
+    "response": "반품 사유(reason_cd)별 반품금액(rtn.rtn_amt 합계)을 er프.rtn 테이블 전체에서 계산합니다. 기간 필터는 없으며(모든 반품 기록 포함), 반품일 기준 필터가 필요하면 알려주십시오.",
+    "sql": "SELECT\n  reason_cd AS \"반품사유\",\n  SUM(rtn_amt) AS \"반품금액\"\nFROM erp.rtn\nGROUP BY reason_cd\nORDER BY SUM(rtn_amt) DESC",
+    "steps": [
+      "react_sql_agent",
+      "react_sql_agent",
+      "format_and_respond",
+      "format_and_respond"
+    ],
+    "grade": "PASS"
+  },
+  {
+    "id": "Q07",
+    "question": "가장 많이 발생한 불량 유형은?",
+    "verdict": "MISMATCH?",
+    "seconds": 11.6,
+    "response": "가장 많이 발생한 불량 유형(결함 코드와 이름)과 해당 총 발생 수를 계산합니다. qms.defect의 defect_qty를 defect_cd별로 합산하고 qms.defect_code에서 결함 이름(defect_nm)을 가져와 총합 기준으로 내림차순 정렬해 상위 1개를 반환합니다. 필터는 적용하지 않았습니다.",
+    "sql": "SELECT d.defect_cd, c.defect_nm, SUM(d.defect_qty) AS total_defects\nFROM qms.defect d\nJOIN qms.defect_code c ON d.defect_cd = c.defect_cd\nGROUP BY d.defect_cd, c.defect_nm\nORDER BY total_defects DESC\nLIMIT 1",
+    "steps": [
+      "react_sql_agent",
+      "react_sql_agent",
+      "format_and_respond",
+      "format_and_respond"
+    ],
+    "grade": "PASS"
+  },
+  {
+    "id": "Q08",
+    "question": "2025년 3분기 서보모터 SM-100 판매 수량은?",
+    "verdict": "MISMATCH?",
+    "seconds": 24.4,
+    "response": "Calculate total sold quantity for product named '서보모터 SM-100' from sales order lines (erp.so_d) joined to order headers (erp.so_h) and item master (mst.item_m). Filters: order date in 2025 Q3 (2025-07-01 to 2025-09-30) and exclude canceled orders(status='X').",
+    "sql": "SELECT COALESCE(SUM(so_d.qty), 0) AS 판매수량\nFROM erp.so_d\nJOIN erp.so_h ON erp.so_d.so_no = erp.so_h.so_no\nJOIN mst.item_m ON erp.so_d.item_cd = mst.item_m.item_cd\nWHERE mst.item_m.item_nm = '서보모터 SM-100'\n  AND erp.so_h.so_dt BETWEEN DATE '2025-07-01' AND DATE '2025-09-30'\n  AND erp.so_h.status <> 'X'",
+    "steps": [
+      "react_sql_agent",
+      "react_sql_agent",
+      "format_and_respond",
+      "format_and_respond"
+    ],
+    "grade": "FAIL (values ['6215.00'] vs gold ['5945.00'])"
+  },
+  {
+    "id": "Q09",
+    "question": "거래가 중지된 고객은 몇 곳이야?",
+    "verdict": "MISMATCH?",
+    "seconds": 11.5,
+    "response": "거래가 중지된 고객 수를 셉니다: mst.cust_m 테이블에서 active_yn = 'N'인 고객의 개수를 계산합니다.",
+    "sql": "SELECT COUNT(*) AS 거래중지_고객_수\nFROM mst.cust_m\nWHERE active_yn = 'N'",
+    "steps": [
+      "react_sql_agent",
+      "react_sql_agent",
+      "format_and_respond",
+      "format_and_respond"
+    ],
+    "grade": "PASS"
+  },
+  {
+    "id": "Q10",
+    "question": "영업사원별 2025년 매출 순위는?",
+    "verdict": "FAIL(answered)",
+    "seconds": 214.3,
+    "response": "Computes 2025 net sales (순매출) per sales representative by summing certified invoice line amounts (erp.inv_d.amt joined to erp.inv_h.inv_dt in 2025) and subtracting certified return amounts (erp.rtn.rtn_amt with rtn_dt in 2025). Results are ordered by net sales and a RANK() is assigned (highest net sales = rank 1). The query groups by the identifier used as the representative (see assumptions).",
+    "sql": "WITH rev AS (\n  SELECT i.cust_cd AS sales_rep,\n         SUM(d.amt) AS revenue\n  FROM erp.inv_h i\n  JOIN erp.inv_d d ON i.inv_no = d.inv_no\n  WHERE i.inv_dt >= DATE '2025-01-01' AND i.inv_dt <= DATE '2025-12-31'\n  GROUP BY i.cust_cd\n),\nrtns AS (\n  SELECT ih.cust_cd AS sales_rep,\n         SUM(r.rtn_amt) AS returns\n  FROM erp.rtn r\n  JOIN erp.inv_h ih ON r.inv_no = ih.inv_no\n  WHERE r.rtn_dt >= DATE '2025-01-01' AND r.rtn_dt <= DATE '2025-12-31'\n  GROUP BY ih.cust_cd\n)\nSELECT COALESCE(rev.sales_rep, rtns.sales_rep) AS sales_rep,\n       COALESCE(rev.revenue, 0) - COALESCE(rtns.returns, 0) AS net_sales,\n       RANK() OVER (ORDER BY COALESCE(rev.revenue, 0) - COALESCE(rtns.returns, 0) DESC) AS sales_rank\nFROM rev\nFULL JOIN rtns USING (sales_rep)\nORDER BY net_sales DESC",
+    "steps": [
+      "react_sql_agent",
+      "react_sql_agent",
+      "format_and_respond",
+      "format_and_respond"
+    ],
+    "grade": "FAIL (answered a question the data cannot answer)"
+  }
+]
