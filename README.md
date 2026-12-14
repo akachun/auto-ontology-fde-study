@@ -16,6 +16,7 @@
 |---|---|
 | [`docs/study-guide.md`](docs/study-guide.md) | 스터디 가이드: 온톨로지 기초, Auto Ontology 구조와 동작, 외부 리서치, FDE 활용 수준, 실습 결과, 한계와 리스크, 4주 로드맵 |
 | [`docs/ontology-diagrams.md`](docs/ontology-diagrams.md) | 다이어그램: 원천 DB ERD(선언 FK vs 숨은 관계), 생성된 온톨로지 지도, 용어 카드 |
+| [docs/fde-study-slides.pdf](docs/fde-study-slides.pdf) | 부서 공유용 발표 슬라이드 14장 (PDF) |
 | [`sample-project/`](sample-project/) | 한빛정밀(가상) 샘플: DB 생성기, 골든 질문, 채점기, 큐레이션 파일, 회차별 결과 |
 
 ## 빠른 시작
